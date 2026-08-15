@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -39,25 +40,22 @@ func (s *product) Create(ctx context.Context, in model.Product) (model.Product, 
 		return model.Product{}, err
 	}
 
-	var created model.Product
-	if err := s.uow.Do(ctx, func(ctx context.Context) error {
-		now := time.Now().UTC()
-
-		created = model.Product{
-			ID:        util.NewID(),
-			Name:      name,
-			Stock:     in.Stock,
-			Image:     in.Image,
+	now := time.Now().UTC()
+	productId := util.NewID()
+	created := model.Product{
+		ID:    productId,
+		Name:  name,
+		Stock: in.Stock,
+		Image: model.Image{
+			ID:        fmt.Sprintf("products/%v.jpg", productId),
+			Status:    "PENDING",
 			CreatedAt: now,
-			UpdatedAt: now,
-		}
+		},
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
 
-		if err := s.repoP.Create(ctx, created); err != nil {
-			return err
-		}
-
-		return nil
-	}); err != nil {
+	if err := s.repoP.Create(ctx, created); err != nil {
 		return model.Product{}, err
 	}
 

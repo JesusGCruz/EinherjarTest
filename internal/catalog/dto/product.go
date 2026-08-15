@@ -11,21 +11,19 @@ import (
 type CreateProduct struct {
 	Name  string `json:"name" validate:"required,min=1,max=140"`
 	Stock int    `json:"stock" validate:"required,min=1"`
-	Image string `json:"image"`
 }
 
 func (r CreateProduct) ToModel() model.Product {
 	return model.Product{
 		Name:  r.Name,
 		Stock: r.Stock,
-		Image: r.Image,
 	}
 }
 
 type UpdateProduct struct {
 	Name  string `json:"name" validate:"required,min=1,max=140"`
 	Stock int    `json:"stock" validate:"required,min=1"`
-	Image string `json:"image"`
+	Image Image  `json:"image"`
 }
 
 func (r UpdateProduct) ToModel(id string) model.Product {
@@ -33,7 +31,7 @@ func (r UpdateProduct) ToModel(id string) model.Product {
 		ID:    id,
 		Name:  r.Name,
 		Stock: r.Stock,
-		Image: r.Image,
+		Image: r.Image.ToModel(),
 	}
 }
 
@@ -43,7 +41,7 @@ type Product struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
 	Stock     int       `json:"stock"`
-	Image     string    `json:"image"`
+	Image     Image     `json:"image"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -53,7 +51,7 @@ func FromProduct(p model.Product) Product {
 		ID:        p.ID,
 		Name:      p.Name,
 		Stock:     p.Stock,
-		Image:     p.Image,
+		Image:     FromImage(p.Image),
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
 	}

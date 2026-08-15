@@ -29,10 +29,10 @@ func NewProduct(db postgres.Provider) Product {
 }
 
 func (r *product) Create(ctx context.Context, p model.Product) error {
-	const q = `INSERT INTO products (id, name, stock, image, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6);`
+	const q = `CALL insert_product_with_image($1, $2, $3, $4, $5, $6, $7);`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
-		p.ID, p.Name, p.Stock, p.Image, p.CreatedAt, p.UpdatedAt,
+		p.ID, p.Name, p.Stock, p.Image.ID, p.Image.Status, p.CreatedAt, p.UpdatedAt,
 	)
 	if err != nil {
 		return postgres.HandleError(err)
@@ -42,7 +42,21 @@ func (r *product) Create(ctx context.Context, p model.Product) error {
 }
 
 func (r *product) List(ctx context.Context) ([]model.Product, error) {
-	const q = `SELECT id, name, stock, image, created_at, updated_at FROM products ORDER BY name;`
+	const q = `SELECT 
+	p.id AS product_id, 
+	p.name AS product_name, 
+	p.stock, 
+	i.image_id, 
+	i.status AS image_status, 
+	i.created_at AS image_created_at,
+	p.created_at AS product_created_at,
+	p.updated_at AS product_updated_at 
+	FROM products p 
+	LEFT JOIN images i
+	ON p.image = i.image_id
+	ORDER BY p.name DESC
+	LIMIT 10
+	OFFSET 0;`
 
 	rows, err := r.db.GetExecutor(ctx).Query(ctx, q)
 	if err != nil {
