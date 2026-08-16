@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"code.nochebuena.dev/einherjar/contracts/logging"
 	"code.nochebuena.dev/einherjar/core/valid"
@@ -46,25 +47,40 @@ func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *product) List(w http.ResponseWriter, r *http.Request) {
-	httputil.HandleNoBody(h.logger, func(ctx context.Context) (dto.ProductList, error) {
-		ps, err := h.svcP.List(ctx)
-		if err != nil {
-			return dto.ProductList{}, err
-		}
-		return dto.FromProducts(ps), nil
-	})(w, r)
-}
+	pageStr := r.URL.Query().Get("page")
+	if pageStr == "" {
+		pageStr = "1"
+	}
 
-func (h *product) Get(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
-	p, err := h.svcP.Get(r.Context(), id)
+	page, err := strconv.ParseInt(pageStr, 0, 0)
 	if err != nil {
-		httputil.Error(h.logger, w, r, err)
-		h.logger.Info("Error en el servicio de product")
+		httputil.Error(h.logger, w, r, xerrors.Wrap(xerrors.ErrInvalidInput, "valor de page invalido", err))
 		return
 	}
 
-	u, err := h.svcI.PresignedGetObject(r.Context(), "silly_monkey.jpg")
+	ps, err := h.svcP.List(r.Context(), int(page))
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		return
+	}
+
+	urls, err := h.svcI.PresignedListObjects(r.Context(), dto.IDsFromProducts(ps))
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, dto.ToProductList(ps, urls, int(page)))
+
+}
+
+func (h *product) Get(w http.ResponseWriter, r *http.Request) {
+	p, err := h.svcP.Get(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		return
+	}
+
+	u, err := h.svcI.PresignedGetObject(r.Context(), p.Image.ID)
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return

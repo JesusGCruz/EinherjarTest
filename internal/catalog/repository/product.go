@@ -11,7 +11,7 @@ import (
 // cualquiera que cumpla la interface lo podrá usar service, como una db fake
 type Product interface {
 	Create(ctx context.Context, p model.Product) error
-	List(ctx context.Context) ([]model.Product, error)
+	List(ctx context.Context, page int) ([]model.Product, error)
 	Get(ctx context.Context, id string) (model.Product, error)
 	Update(ctx context.Context, p model.Product) error
 	Delete(ctx context.Context, id string) error
@@ -41,7 +41,7 @@ func (r *product) Create(ctx context.Context, p model.Product) error {
 	return nil
 }
 
-func (r *product) List(ctx context.Context) ([]model.Product, error) {
+func (r *product) List(ctx context.Context, page int) ([]model.Product, error) {
 	const q = `SELECT 
 	p.id AS product_id, 
 	p.name AS product_name, 
@@ -56,9 +56,10 @@ func (r *product) List(ctx context.Context) ([]model.Product, error) {
 	ON p.image = i.image_id
 	ORDER BY p.name DESC
 	LIMIT 10
-	OFFSET 0;`
+	OFFSET $1;`
 
-	rows, err := r.db.GetExecutor(ctx).Query(ctx, q)
+	offset := (page - 1) * 10
+	rows, err := r.db.GetExecutor(ctx).Query(ctx, q, offset)
 	if err != nil {
 		return nil, r.db.HandleError(err)
 	}

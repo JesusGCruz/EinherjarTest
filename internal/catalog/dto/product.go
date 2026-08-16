@@ -1,7 +1,6 @@
 package dto
 
 import (
-	"net/url"
 	"time"
 
 	"github.com/JesusGCruz/internal/catalog/model"
@@ -43,7 +42,6 @@ type Product struct {
 	Name      string    `json:"name"`
 	Stock     int       `json:"stock"`
 	Image     Image     `json:"image_data"`
-	ImageURL  *url.URL  `json:"image_url"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -59,13 +57,12 @@ func FromProduct(p model.Product) Product {
 	}
 }
 
-func FromProductAndURL(p model.Product, u *url.URL) Product {
+func FromProductAndURL(p model.Product, u string) Product {
 	return Product{
 		ID:        p.ID,
 		Name:      p.Name,
 		Stock:     p.Stock,
-		Image:     FromImage(p.Image),
-		ImageURL:  u,
+		Image:     FromImageAndURL(p.Image, u),
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
 	}
@@ -74,6 +71,7 @@ func FromProductAndURL(p model.Product, u *url.URL) Product {
 type ProductList struct {
 	Products []Product `json:"products"`
 	Count    int       `json:"count"`
+	Page     int       `json:"page"`
 }
 
 func FromProducts(ps []model.Product) ProductList {
@@ -82,4 +80,19 @@ func FromProducts(ps []model.Product) ProductList {
 		products = append(products, FromProduct(p))
 	}
 	return ProductList{Products: products, Count: len(products)}
+}
+func ToProductList(ps []model.Product, urls []string, page int) ProductList {
+	products := make([]Product, 0, len(ps))
+	for i, p := range ps {
+		products = append(products, FromProductAndURL(p, urls[i]))
+	}
+	return ProductList{Products: products, Count: len(products), Page: page}
+}
+
+func IDsFromProducts(ps []model.Product) []string {
+	ids := make([]string, 0, len(ps))
+	for _, p := range ps {
+		ids = append(ids, p.Image.ID)
+	}
+	return ids
 }

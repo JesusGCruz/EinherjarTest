@@ -16,7 +16,7 @@ import (
 
 type Product interface {
 	Create(ctx context.Context, in model.Product) (model.Product, error)
-	List(ctx context.Context) ([]model.Product, error)
+	List(ctx context.Context, page int) ([]model.Product, error)
 	Get(ctx context.Context, id string) (model.Product, error)
 	Update(ctx context.Context, in model.Product) (model.Product, error)
 	Delete(ctx context.Context, id string) error
@@ -64,8 +64,12 @@ func (s *product) Create(ctx context.Context, in model.Product) (model.Product, 
 	return created, nil
 }
 
-func (s *product) List(ctx context.Context) ([]model.Product, error) {
-	return s.repoP.List(ctx)
+func (s *product) List(ctx context.Context, page int) ([]model.Product, error) {
+	if page <= 0 {
+		return nil, xerrors.InvalidInput("page debe ser mayor o igual a 1")
+	}
+
+	return s.repoP.List(ctx, page)
 }
 
 func (s *product) Get(ctx context.Context, id string) (model.Product, error) {

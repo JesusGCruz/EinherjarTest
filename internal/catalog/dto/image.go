@@ -1,7 +1,6 @@
 package dto
 
 import (
-	"net/url"
 	"time"
 
 	"github.com/JesusGCruz/internal/catalog/model"
@@ -15,7 +14,7 @@ type GetImage struct {
 // Image Responses
 type Image struct {
 	ID        string    `json:"image_id"`
-	URL       *url.URL  `json:"image_url"`
+	URL       string    `json:"image_url"`
 	Status    string    `json:"image_status"`
 	CreatedAt time.Time `json:"image_created_at"`
 }
@@ -32,6 +31,15 @@ func FromImage(i model.Image) Image {
 	return Image{
 		ID:        i.ID,
 		Status:    i.Status,
+		CreatedAt: i.CreatedAt,
+	}
+}
+
+func FromImageAndURL(i model.Image, url string) Image {
+	return Image{
+		ID:        i.ID,
+		Status:    i.Status,
+		URL:       url,
 		CreatedAt: i.CreatedAt,
 	}
 }
