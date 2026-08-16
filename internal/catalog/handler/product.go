@@ -25,18 +25,19 @@ type Product interface {
 type product struct {
 	logger    logging.Logger
 	validator valid.Validator
-	svc       service.Product
+	svcP      service.Product
+	svcI      service.Image
 }
 
 var _ Product = (*product)(nil)
 
-func NewProduct(logger logging.Logger, validator valid.Validator, svc service.Product) Product {
-	return &product{logger: logger, validator: validator, svc: svc}
+func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product, svcI service.Image) Product {
+	return &product{logger: logger, validator: validator, svcP: svcP, svcI: svcI}
 }
 
 func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 	httputil.Handle(h.validator, h.logger, func(ctx context.Context, req dto.CreateProduct) (dto.Product, error) {
-		p, err := h.svc.Create(ctx, req.ToModel())
+		p, err := h.svcP.Create(ctx, req.ToModel())
 		if err != nil {
 			return dto.Product{}, err
 		}
@@ -46,7 +47,7 @@ func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 
 func (h *product) List(w http.ResponseWriter, r *http.Request) {
 	httputil.HandleNoBody(h.logger, func(ctx context.Context) (dto.ProductList, error) {
-		ps, err := h.svc.List(ctx)
+		ps, err := h.svcP.List(ctx)
 		if err != nil {
 			return dto.ProductList{}, err
 		}
@@ -55,12 +56,22 @@ func (h *product) List(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *product) Get(w http.ResponseWriter, r *http.Request) {
-	p, err := h.svc.Get(r.Context(), chi.URLParam(r, "id"))
+	id := chi.URLParam(r, "id")
+	p, err := h.svcP.Get(r.Context(), id)
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		h.logger.Info("Error en el servicio de product")
+		return
+	}
+
+	u, err := h.svcI.PresignedGetObject(r.Context(), "silly_monkey.jpg")
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
-	httputil.JSON(w, http.StatusOK, dto.FromProduct(p))
+
+	httputil.JSON(w, http.StatusOK, dto.FromProductAndURL(p, u))
+	// httputil.JSON(w, http.StatusOK, dto.FromProduct(p))
 }
 
 func (h *product) Update(w http.ResponseWriter, r *http.Request) {
@@ -75,7 +86,7 @@ func (h *product) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	p, err := h.svc.Update(r.Context(), in.ToModel(chi.URLParam(r, "id")))
+	p, err := h.svcP.Update(r.Context(), in.ToModel(chi.URLParam(r, "id")))
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
@@ -85,7 +96,7 @@ func (h *product) Update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *product) Delete(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.Delete(r.Context(), chi.URLParam(r, "id")); err != nil {
+	if err := h.svcP.Delete(r.Context(), chi.URLParam(r, "id")); err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}

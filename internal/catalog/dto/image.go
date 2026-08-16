@@ -1,13 +1,21 @@
 package dto
 
 import (
+	"net/url"
 	"time"
 
 	"github.com/JesusGCruz/internal/catalog/model"
 )
 
+// Image Requests
+type GetImage struct {
+	ID string `json:"image_id" validate:"required"`
+}
+
+// Image Responses
 type Image struct {
 	ID        string    `json:"image_id"`
+	URL       *url.URL  `json:"image_url"`
 	Status    string    `json:"image_status"`
 	CreatedAt time.Time `json:"image_created_at"`
 }

@@ -1,6 +1,7 @@
 package dto
 
 import (
+	"net/url"
 	"time"
 
 	"github.com/JesusGCruz/internal/catalog/model"
@@ -41,7 +42,8 @@ type Product struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
 	Stock     int       `json:"stock"`
-	Image     Image     `json:"image"`
+	Image     Image     `json:"image_data"`
+	ImageURL  *url.URL  `json:"image_url"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -52,6 +54,18 @@ func FromProduct(p model.Product) Product {
 		Name:      p.Name,
 		Stock:     p.Stock,
 		Image:     FromImage(p.Image),
+		CreatedAt: p.CreatedAt,
+		UpdatedAt: p.UpdatedAt,
+	}
+}
+
+func FromProductAndURL(p model.Product, u *url.URL) Product {
+	return Product{
+		ID:        p.ID,
+		Name:      p.Name,
+		Stock:     p.Stock,
+		Image:     FromImage(p.Image),
+		ImageURL:  u,
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
 	}

@@ -15,8 +15,10 @@ import (
 
 func Wire(lc launcher.Launcher, srv server.Server, logger logging.Logger, validator valid.Validator, db postgres.Component, blob storageminio.Component) {
 	repoP := repository.NewProduct(db)
-	svc := service.NewProduct(logger, repoP, postgres.NewUnitOfWork(logger, db))
-	h := handler.NewProduct(logger, validator, svc)
+	repoI := repository.NewImage(blob)
+	svcP := service.NewProduct(logger, repoP, postgres.NewUnitOfWork(logger, db))
+	svcI := service.NewImage(logger, repoI)
+	h := handler.NewProduct(logger, validator, svcP, svcI)
 
 	srv.Route("/api/v2/products", func(r chi.Router) {
 		r.Post("/", h.Create)
