@@ -27,6 +27,12 @@ func (r Image) ToModel() model.Image {
 	}
 }
 
+type PutImage struct {
+	ID        string `json:"image_id"`
+	UploadURL string `json:"upload_url"`
+	ExpiresIn string `json:"expires_in"`
+}
+
 func FromImage(i model.Image) Image {
 	return Image{
 		ID:        i.ID,

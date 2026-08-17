@@ -54,7 +54,7 @@ func (r *product) List(ctx context.Context, page int) ([]model.Product, error) {
 	FROM products p 
 	LEFT JOIN images i
 	ON p.image = i.image_id
-	ORDER BY p.name DESC
+	ORDER BY p.name
 	LIMIT 10
 	OFFSET $1;`
 

@@ -2,17 +2,18 @@ package repository
 
 import (
 	"context"
-	"net/url"
 	"time"
 
 	storageminio "code.nochebuena.dev/einherjar/storage-minio"
 	"github.com/JesusGCruz/internal/catalog/model"
+	"github.com/JesusGCruz/internal/catalog/util"
 	miniogo "github.com/minio/minio-go/v7"
 )
 
+// Debería transferir un model.Image, pero hay errores tecnicos
 type Image interface {
-	Upload(ctx context.Context, i model.Image) error
-	PresignedGetObject(ctx context.Context, bucketName string, id string, expires time.Duration) (*url.URL, error)
+	PresignedPutObject(ctx context.Context, i model.Image, expires time.Duration) (string, error)
+	PresignedGetObject(ctx context.Context, i model.Image, expires time.Duration) (string, error)
 	PresignedListObjects(ctx context.Context, bucketNames []string, ids []string, expires time.Duration) ([]string, error)
 }
 
@@ -26,22 +27,30 @@ func NewImage(sm storageminio.Component) Image {
 	return &image{sm: sm}
 }
 
-func (r *image) Upload(ctx context.Context, i model.Image) error {
+func (r *image) PresignedPutObject(ctx context.Context, i model.Image, expires time.Duration) (string, error) {
+	bucketName, objectName := util.SplitImageID(i.ID)
+	client := r.sm.Native()
 
-	return nil
+	u, err := client.PresignedPutObject(ctx,bucketName, objectName,expires)
+	if err != nil {
+		return "", r.sm.HandleError(err)
+	}
+	return u.String(), nil
 }
 
-func (r *image) PresignedGetObject(ctx context.Context, bucketName string, id string, expires time.Duration) (*url.URL, error) {
-	err := objectExists(r, ctx, bucketName, id)
+func (r *image) PresignedGetObject(ctx context.Context, i model.Image, expires time.Duration) (string, error) {
+	bucketName, objectName := util.SplitImageID(i.ID)
+	
+	err := objectExists(r, ctx, bucketName, objectName)
 	if err != nil {
-		return &url.URL{}, r.sm.HandleError(err)
+		return "", r.sm.HandleError(err)
 	}
 
-	u, err := r.sm.PresignedGetObject(ctx, "products", id, expires, nil)
+	u, err := r.sm.PresignedGetObject(ctx, bucketName, objectName, expires, nil)
 	if err != nil {
-		return &url.URL{}, r.sm.HandleError(err)
+		return "", r.sm.HandleError(err)
 	}
-	return u, nil
+	return u.String(), nil
 }
 
 func (r *image) PresignedListObjects(ctx context.Context, bucketNames []string, ids []string, expires time.Duration) ([]string, error) {

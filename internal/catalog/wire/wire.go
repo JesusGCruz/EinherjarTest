@@ -18,13 +18,15 @@ func Wire(lc launcher.Launcher, srv server.Server, logger logging.Logger, valida
 	repoI := repository.NewImage(blob)
 	svcP := service.NewProduct(logger, repoP, postgres.NewUnitOfWork(logger, db))
 	svcI := service.NewImage(logger, repoI)
-	h := handler.NewProduct(logger, validator, svcP, svcI)
+	hP := handler.NewProduct(logger, validator, svcP, svcI)
+	hI := handler.NewImage(logger, validator, svcI)
 
 	srv.Route("/api/v2/products", func(r chi.Router) {
-		r.Post("/", h.Create)
-		r.Get("/", h.List)
-		r.Get("/{id}", h.Get)
-		r.Put("/{id}", h.Update)
-		r.Delete("/{id}", h.Delete)
+		r.Post("/", hP.Create)
+		r.Post("/{id}/images", hI.PutObject)
+		r.Get("/", hP.List)
+		r.Get("/{id}", hP.Get)
+		r.Put("/{id}", hP.Update)
+		r.Delete("/{id}", hP.Delete)
 	})
 }
