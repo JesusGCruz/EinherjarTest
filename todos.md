@@ -1,16 +1,20 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
+> Fecha de edición: 21 de agosto 2026 - 23:25
+
 ## Products
-- [ ] Corregir el Update y Delete (cambió la db)
+- [ ] Corregir List, Get, Update, Delete (cambió la db) (otra vez 😈)
 
 ## Images
+- [ ] Agregar los métodos necesarios para insertar en la db
+- [ ] Implementar `ImageDB` en las capas superiores a *repository*
 - [ ] Cambiar el status a las imagenes ya guardadas.
 - [ ] Agregar el tiempo de expiración de los urls generados.
-- [ ] 
 
 ## DB
-- [ ] Ya que *FK* de products --> images está al revés, un producto puede tener varías imágenes (de frente, de espalda, etc.) no solo **una** como se pensó inicialmente.
-- [ ] Agregar otro `id` para images, uno que referencie al objeto y otro al registro en la db.
+- [x] Ya que *FK* de products --> images está al revés, un producto puede tener varías imágenes (de frente, de espalda, etc.) no solo **una** como se pensó inicialmente.
+- [x] Agregar otro `id` para images, uno que referencie al objeto y otro al registro en la db.
+- [ ] Investigar la query (`SELECT`) para listar los productos y ponerles todas sus images relacionadas.
 
 ## Auth
 - [x] Como usar el módulo de auth

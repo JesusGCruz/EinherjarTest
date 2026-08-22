@@ -30,10 +30,13 @@ func NewProduct(db postgres.Provider) Product {
 }
 
 func (r *product) Create(ctx context.Context, p model.Product) error {
-	const q = `CALL insert_product_with_image($1, $2, $3, $4, $5, $6, $7);`
+	const q = `
+	INSERT INTO products (product_id, name, stock, created_at, updated_at)
+	VALUES ($1, $2, $3, $4, $5)
+	`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
-		p.ID, p.Name, p.Stock, p.Image.ID, p.Image.Status, p.CreatedAt, p.UpdatedAt,
+		p.ID, p.Name, p.Stock, p.CreatedAt, p.UpdatedAt,
 	)
 	if err != nil {
 		return postgres.HandleError(err)
@@ -111,7 +114,7 @@ func (r *product) Update(ctx context.Context, p model.Product) error {
 		WHERE id = $5;`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
-		p.Name, p.Stock, p.Image, p.UpdatedAt, p.ID,
+		p.Name, p.Stock, p.UpdatedAt, p.ID,
 	)
 
 	return postgres.HandleError(err)

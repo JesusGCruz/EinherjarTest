@@ -12,8 +12,7 @@ func scanProduct(s scanner) (model.Product, error) {
 		// createdAt, updatedAt string
 		err error
 	)
-	err = s.Scan(&p.ID, &p.Name, &p.Stock, &p.Image.ID, &p.Image.Status, &p.Image.CreatedAt, 
-		&p.CreatedAt, &p.UpdatedAt)
+	err = s.Scan(&p.ID, &p.Name, &p.Stock, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		return model.Product{}, err
 	}

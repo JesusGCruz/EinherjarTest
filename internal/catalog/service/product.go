@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"time"
 
@@ -41,16 +40,10 @@ func (s *product) Create(ctx context.Context, in model.Product) (model.Product, 
 	}
 
 	now := time.Now().UTC()
-	productId := util.NewID()
 	created := model.Product{
-		ID:    productId,
+		ID:    util.NewID(),
 		Name:  name,
 		Stock: in.Stock,
-		Image: model.Image{
-			ID:        fmt.Sprintf("products/%v.jpg", productId),
-			Status:    "PENDING",
-			CreatedAt: now,
-		},
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
@@ -91,7 +84,6 @@ func (s *product) Update(ctx context.Context, in model.Product) (model.Product, 
 			ID:        in.ID,
 			Name:      name,
 			Stock:     in.Stock,
-			Image:     in.Image,
 			CreatedAt: in.CreatedAt,
 			UpdatedAt: time.Now().UTC(),
 		}

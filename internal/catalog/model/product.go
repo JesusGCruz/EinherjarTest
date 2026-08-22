@@ -8,7 +8,6 @@ type Product struct {
 	ID        string
 	Name      string
 	Stock     int
-	Image     Image
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

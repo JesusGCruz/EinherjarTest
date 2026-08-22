@@ -91,7 +91,7 @@ func (h *product) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	u, err := h.svcI.PresignedGetObject(r.Context(), p.Image.ID)
+	u, err := h.svcI.PresignedGetObject(r.Context(), "")
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
