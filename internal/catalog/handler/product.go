@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strconv"
 
 	"code.nochebuena.dev/einherjar/contracts/logging"
 	"code.nochebuena.dev/einherjar/core/valid"
@@ -12,6 +11,7 @@ import (
 	"code.nochebuena.dev/einherjar/web/httputil"
 	"github.com/JesusGCruz/internal/catalog/dto"
 	"github.com/JesusGCruz/internal/catalog/service"
+	"github.com/JesusGCruz/internal/catalog/util"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -52,13 +52,24 @@ func (h *product) List(w http.ResponseWriter, r *http.Request) {
 		pageStr = "1"
 	}
 
-	page, err := strconv.ParseInt(pageStr, 0, 0)
+	limitStr := r.URL.Query().Get("limit")
+	if limitStr == "" {
+		limitStr = "10"
+	}
+
+	page, err := util.ParseInt(pageStr)
 	if err != nil {
-		httputil.Error(h.logger, w, r, xerrors.Wrap(xerrors.ErrInvalidInput, "valor de page invalido", err))
+		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
-	ps, err := h.svcP.List(r.Context(), int(page))
+	limit, err := util.ParseInt(limitStr)
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		return
+	}
+
+	ps, err := h.svcP.List(r.Context(), page, limit)
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
