@@ -11,8 +11,5 @@ import (
 )
 
 func withCatalog(lc launcher.Launcher, srv server.Server, logger logging.Logger, validator valid.Validator, db postgres.Component, blob storageminio.Component) {
-	lc.BeforeStart(func() error {
-		catalog.Wire(lc, srv, logger, validator, db, blob)
-		return nil
-	})
+	catalog.Wire(lc, srv, logger, validator, db, blob)
 }

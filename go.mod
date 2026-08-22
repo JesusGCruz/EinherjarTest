@@ -3,6 +3,8 @@ module github.com/JesusGCruz
 go 1.26.5
 
 require (
+	code.nochebuena.dev/einherjar/auth v1.7.1
+	code.nochebuena.dev/einherjar/auth-jwt v1.7.1
 	code.nochebuena.dev/einherjar/contracts v1.7.1
 	code.nochebuena.dev/einherjar/core v1.7.1
 	code.nochebuena.dev/einherjar/db-postgres v1.5.0
@@ -16,8 +18,6 @@ require (
 )
 
 require (
-	code.nochebuena.dev/einherjar/auth v1.7.1 // indirect
-	code.nochebuena.dev/einherjar/auth-jwt v1.7.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.15 // indirect
