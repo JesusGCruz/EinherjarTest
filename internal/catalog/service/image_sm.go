@@ -12,25 +12,25 @@ import (
 	"github.com/JesusGCruz/internal/catalog/util"
 )
 
-type Image interface {
+type ImageSM interface {
 	PresignedPutObject(ctx context.Context, id string) (string, error)
 	PresignedGetObject(ctx context.Context, id string) (string, error)
 	PresignedListObjects(ctx context.Context, ids []string) ([]string, error)
 }
 
-type image struct {
+type imagesm struct {
 	logger logging.Logger
 	repo   repository.Image
 }
 
-var _ Image = (*image)(nil)
+var _ ImageSM = (*imagesm)(nil)
 var expirationMinutes time.Duration = 3 * time.Minute
 
-func NewImage(logger logging.Logger, repo repository.Image) Image {
-	return &image{logger: logger, repo: repo}
+func NewImage(logger logging.Logger, repo repository.Image) ImageSM {
+	return &imagesm{logger: logger, repo: repo}
 }
 
-func (s *image) PresignedPutObject(ctx context.Context, id string) (string, error) {
+func (s *imagesm) PresignedPutObject(ctx context.Context, id string) (string, error) {
 	idComplete := "products/" + id + ".jpg"
 	i := model.Image{
 		ID: idComplete,
@@ -39,7 +39,7 @@ func (s *image) PresignedPutObject(ctx context.Context, id string) (string, erro
 	return s.repo.PresignedPutObject(ctx, i, expirationMinutes)
 }
 
-func (s *image) PresignedGetObject(ctx context.Context, id string) (string, error) {
+func (s *imagesm) PresignedGetObject(ctx context.Context, id string) (string, error) {
 	if id == "" {
 		return "", xerrors.InvalidInput("image_id no puede estar vacio")
 	}
@@ -63,7 +63,7 @@ func (s *image) PresignedGetObject(ctx context.Context, id string) (string, erro
 	return u, nil
 }
 
-func (s *image) PresignedListObjects(ctx context.Context, ids []string) ([]string, error) {
+func (s *imagesm) PresignedListObjects(ctx context.Context, ids []string) ([]string, error) {
 	bucketNames := make([]string, len(ids))
 	imageIDs := make([]string, len(ids))
 

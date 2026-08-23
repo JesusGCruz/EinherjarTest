@@ -1,9 +1,13 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 21 de agosto 2026 - 23:25
+> Fecha de edición: 22 de agosto 2026 - 22:47
 
 ## Products
-- [ ] Corregir List, Get, Update, Delete (cambió la db) (otra vez 😈)
+- [ ] Corregir (cambió la db) (otra vez 😈): 
+    + [ ] List
+    + [ ] Get
+    + [ ] Update
+    + [ ] Delete
 
 ## Images
 - [ ] Agregar los métodos necesarios para insertar en la db

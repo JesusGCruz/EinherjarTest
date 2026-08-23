@@ -47,17 +47,14 @@ func (r *product) Create(ctx context.Context, p model.Product) error {
 
 func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product, error) {
 	const q = `SELECT 
-	p.id AS product_id, 
+	p.product_id, 
 	p.name AS product_name, 
-	p.stock, 
-	i.image_id, 
-	i.status AS image_status, 
-	i.created_at AS image_created_at,
-	p.created_at AS product_created_at,
-	p.updated_at AS product_updated_at 
+	p.stock,
+	p.created_at,
+	p.updated_at
 	FROM products p 
 	LEFT JOIN images i
-	ON p.image = i.image_id
+	ON p.product_id = i.product_id
 	ORDER BY p.name
 	LIMIT $1
 	OFFSET $2;`
@@ -110,8 +107,8 @@ func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
 
 func (r *product) Update(ctx context.Context, p model.Product) error {
 	const q = `UPDATE products 
-		SET name = $1, stock = $2, image = $3, updated_at = $4
-		WHERE id = $5;`
+		SET name = $1, stock = $2, update_at = $3
+		WHERE product_id = $4;`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
 		p.Name, p.Stock, p.UpdatedAt, p.ID,
@@ -121,7 +118,7 @@ func (r *product) Update(ctx context.Context, p model.Product) error {
 }
 
 func (r *product) Delete(ctx context.Context, id string) error {
-	const q = `DELETE FROM products WHERE id = $1`
+	const q = `DELETE FROM products WHERE product_id = $1`
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q, id)
 	return r.db.HandleError(err)
 }

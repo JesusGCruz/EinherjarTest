@@ -27,12 +27,12 @@ type product struct {
 	logger    logging.Logger
 	validator valid.Validator
 	svcP      service.Product
-	svcI      service.Image
+	svcI      service.ImageSM
 }
 
 var _ Product = (*product)(nil)
 
-func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product, svcI service.Image) Product {
+func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product, svcI service.ImageSM) Product {
 	return &product{logger: logger, validator: validator, svcP: svcP, svcI: svcI}
 }
 

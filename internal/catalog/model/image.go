@@ -8,4 +8,5 @@ type Image struct {
 	ProductID string
 	Status    string
 	CreatedAt time.Time
+	UpdatedAt time.Time
 }

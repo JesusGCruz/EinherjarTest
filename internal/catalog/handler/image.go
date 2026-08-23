@@ -7,23 +7,24 @@ import (
 	"code.nochebuena.dev/einherjar/core/valid"
 	"code.nochebuena.dev/einherjar/web/httputil"
 	"github.com/JesusGCruz/internal/catalog/dto"
+	"github.com/JesusGCruz/internal/catalog/model"
 	"github.com/JesusGCruz/internal/catalog/service"
 	"github.com/go-chi/chi/v5"
 )
 
 type Image interface {
-	PutObject(w http.ResponseWriter, r *http.Request)
+	Create(w http.ResponseWriter, r *http.Request)
 }
 
 type image struct {
 	logger    logging.Logger
 	validator valid.Validator
-	svc       service.Image
+	svc       service.ImageDB
 }
 
 var _ Image = (*image)(nil)
 
-func NewImage(logger logging.Logger, validator valid.Validator, svc service.Image) Image {
+func NewImage(logger logging.Logger, validator valid.Validator, svc service.ImageDB) Image {
 	return &image{
 		logger:    logger,
 		validator: validator,
@@ -31,14 +32,13 @@ func NewImage(logger logging.Logger, validator valid.Validator, svc service.Imag
 	}
 }
 
-func (h *image) PutObject(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
-	h.logger.Info("id request", "id", id)
-	u, err := h.svc.PresignedPutObject(r.Context(), id)
+func (h *image) Create(w http.ResponseWriter, r *http.Request) {
+	productID := chi.URLParam(r, "id")
+	i, err := h.svc.Create(r.Context(), model.Image{ProductID: productID})
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
-		return
 	}
 
-	httputil.JSON(w, http.StatusOK, dto.PutImage{ID: id, UploadURL: u})
+	// corregir image
+	httputil.JSON(w, http.StatusOK, dto.FromImage(i))
 }

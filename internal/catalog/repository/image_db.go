@@ -17,6 +17,12 @@ type imagedb struct {
 
 var _ ImageDB = (*imagedb)(nil)
 
+func NewImageDB(db postgres.Provider) ImageDB {
+	return &imagedb{
+		db: db,
+	}
+}
+
 func (r *imagedb) Create(ctx context.Context, i model.Image) error {
 	const q = `
 	INSERT INTO images (image_id, object_key, product_id, status, created_at)

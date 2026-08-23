@@ -14,9 +14,13 @@ type GetImage struct {
 // Image Responses
 type Image struct {
 	ID        string    `json:"image_id"`
-	URL       string    `json:"image_url"`
-	Status    string    `json:"image_status"`
-	CreatedAt time.Time `json:"image_created_at"`
+	ObjectKey string    `json:"object_key"`
+	// Pensar/Preguntar como conectar la db con minio
+	// guardar al mismo tiempo pues, para
+	URL       string    `json:"url"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 func (r Image) ToModel() model.Image {
