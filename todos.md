@@ -33,5 +33,6 @@
 - Como voy a confirmar que la subida de un archivo a minio fue exitosa, comprobar que exista el objeto cuando el link expire o crear un segundo endpoint tipo `/confirm`.
 - El bucket será privado, no? :p
 - Dondé estarán los contenedores de PostgreSQL y MinIO?
+- Como mantengo separado pero unido MinIO y la BD
 
 

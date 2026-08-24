@@ -13,9 +13,9 @@ import (
 )
 
 type ImageSM interface {
-	PresignedPutObject(ctx context.Context, id string) (string, error)
-	PresignedGetObject(ctx context.Context, id string) (string, error)
-	PresignedListObjects(ctx context.Context, ids []string) ([]string, error)
+	PresignedPutObject(ctx context.Context, objectKey string) (string, error)
+	PresignedGetObject(ctx context.Context, objectKey string) (string, error)
+	PresignedListObjects(ctx context.Context, objectKeys []string) ([]string, error)
 }
 
 type imagesm struct {
@@ -24,28 +24,27 @@ type imagesm struct {
 }
 
 var _ ImageSM = (*imagesm)(nil)
-var expirationMinutes time.Duration = 3 * time.Minute
+var expirationMinutes time.Duration = 5 * time.Minute
 
 func NewImage(logger logging.Logger, repo repository.Image) ImageSM {
 	return &imagesm{logger: logger, repo: repo}
 }
 
-func (s *imagesm) PresignedPutObject(ctx context.Context, id string) (string, error) {
-	idComplete := "products/" + id + ".jpg"
+func (s *imagesm) PresignedPutObject(ctx context.Context, objectKey string) (string, error) {
 	i := model.Image{
-		ID: idComplete,
+		ObjectKey: objectKey,
 	}
 
 	return s.repo.PresignedPutObject(ctx, i, expirationMinutes)
 }
 
-func (s *imagesm) PresignedGetObject(ctx context.Context, id string) (string, error) {
-	if id == "" {
+func (s *imagesm) PresignedGetObject(ctx context.Context, objectKey string) (string, error) {
+	if objectKey == "" {
 		return "", xerrors.InvalidInput("image_id no puede estar vacio")
 	}
 
 	i := model.Image{
-		ID: id,
+		ID: objectKey,
 	}
 	u, err := s.repo.PresignedGetObject(ctx, i, expirationMinutes)
 	if err != nil {
@@ -59,16 +58,16 @@ func (s *imagesm) PresignedGetObject(ctx context.Context, id string) (string, er
 		}
 	}
 
-	s.logger.Info("URL de imagen generado", "image_id", id, "expires", expirationMinutes)
+	s.logger.Info("URL de imagen generado", "image_id", objectKey, "expires", expirationMinutes)
 	return u, nil
 }
 
-func (s *imagesm) PresignedListObjects(ctx context.Context, ids []string) ([]string, error) {
-	bucketNames := make([]string, len(ids))
-	imageIDs := make([]string, len(ids))
+func (s *imagesm) PresignedListObjects(ctx context.Context, objectKeys []string) ([]string, error) {
+	bucketNames := make([]string, len(objectKeys))
+	imageIDs := make([]string, len(objectKeys))
 
-	for i, id := range ids {
-		bucketName, objectName := util.SplitImageID(id)
+	for i, id := range objectKeys {
+		bucketName, objectName := util.SplitImageKey(id)
 		bucketNames[i] = bucketName
 		imageIDs[i] = objectName
 	}

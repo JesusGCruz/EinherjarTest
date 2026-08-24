@@ -19,26 +19,36 @@ type Image interface {
 type image struct {
 	logger    logging.Logger
 	validator valid.Validator
-	svc       service.ImageDB
+	svcDB     service.ImageDB
+	svcSM     service.ImageSM
 }
 
 var _ Image = (*image)(nil)
 
-func NewImage(logger logging.Logger, validator valid.Validator, svc service.ImageDB) Image {
+func NewImage(logger logging.Logger, validator valid.Validator, svcDB service.ImageDB, svcSM service.ImageSM) Image {
 	return &image{
 		logger:    logger,
 		validator: validator,
-		svc:       svc,
+		svcDB:     svcDB,
+		svcSM:     svcSM,
 	}
 }
 
 func (h *image) Create(w http.ResponseWriter, r *http.Request) {
 	productID := chi.URLParam(r, "id")
-	i, err := h.svc.Create(r.Context(), model.Image{ProductID: productID})
+	i, err := h.svcDB.Create(r.Context(), model.Image{ProductID: productID})
 	if err != nil {
+		h.logger.Info("Error de db")
 		httputil.Error(h.logger, w, r, err)
+		return
+	}
+	
+	u, err := h.svcSM.PresignedPutObject(r.Context(), i.ObjectKey)
+	if err != nil {
+		h.logger.Info("Error de minio")
+		httputil.Error(h.logger, w, r, err)
+		return
 	}
 
-	// corregir image
-	httputil.JSON(w, http.StatusOK, dto.FromImage(i))
+	httputil.JSON(w, http.StatusOK, dto.FromImageAndURL(i, u))
 }

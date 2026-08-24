@@ -14,7 +14,7 @@ import (
 type Image interface {
 	PresignedPutObject(ctx context.Context, i model.Image, expires time.Duration) (string, error)
 	PresignedGetObject(ctx context.Context, i model.Image, expires time.Duration) (string, error)
-	PresignedListObjects(ctx context.Context, bucketNames []string, ids []string, expires time.Duration) ([]string, error)
+	PresignedListObjects(ctx context.Context, bucketNames []string, objectKeys []string, expires time.Duration) ([]string, error)
 }
 
 type image struct {
@@ -28,10 +28,10 @@ func NewImage(sm storageminio.Component) Image {
 }
 
 func (r *image) PresignedPutObject(ctx context.Context, i model.Image, expires time.Duration) (string, error) {
-	bucketName, objectName := util.SplitImageID(i.ID)
+	bucketName, objectName := util.SplitImageKey(i.ObjectKey)
 	client := r.sm.Native()
 
-	u, err := client.PresignedPutObject(ctx,bucketName, objectName,expires)
+	u, err := client.PresignedPutObject(ctx, bucketName, objectName, expires)
 	if err != nil {
 		return "", r.sm.HandleError(err)
 	}
@@ -39,8 +39,8 @@ func (r *image) PresignedPutObject(ctx context.Context, i model.Image, expires t
 }
 
 func (r *image) PresignedGetObject(ctx context.Context, i model.Image, expires time.Duration) (string, error) {
-	bucketName, objectName := util.SplitImageID(i.ID)
-	
+	bucketName, objectName := util.SplitImageKey(i.ID)
+
 	err := objectExists(r, ctx, bucketName, objectName)
 	if err != nil {
 		return "", r.sm.HandleError(err)

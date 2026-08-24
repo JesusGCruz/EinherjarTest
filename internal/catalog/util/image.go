@@ -8,7 +8,7 @@ import "strings"
 //	Retorna:
 //	 - bucket name
 //	 - object name
-func SplitImageID(id string) (bucketName string, objectName string) {
+func SplitImageKey(id string) (bucketName string, objectName string) {
 	parts := make([]string, 2)
 	parts = strings.Split(id, "/")
 	if len(parts) < 2 {

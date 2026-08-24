@@ -85,18 +85,13 @@ func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product,
 
 func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
 	const q = `SELECT 
-	p.id AS product_id, 
-	p.name AS product_name, 
-	p.stock, 
-	i.image_id, 
-	i.status AS image_status, 
-	i.created_at AS image_created_at,
-	p.created_at AS product_created_at,
-	p.updated_at AS product_updated_at 
-	FROM products p 
-	LEFT JOIN images i
-	ON p.image = i.image_id
-	WHERE p.id = $1`
+	product_id, 
+	name,
+	stock,
+	created_at,
+	updated_at
+	FROM products
+	WHERE product_id = $1;`
 
 	p, err := scanProduct(r.db.GetExecutor(ctx).QueryRow(ctx, q, id))
 	if err != nil {

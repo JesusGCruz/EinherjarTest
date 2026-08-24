@@ -39,13 +39,13 @@ func (s *imagedb) Create(ctx context.Context, in model.Image) (model.Image, erro
 	now := time.Now().UTC()
 
 	var out model.Image
-	s.uow.Do(ctx, func(ctx context.Context) error {
+	err := s.uow.Do(ctx, func(ctx context.Context) error {
 		_, err := s.repoPro.Get(ctx, in.ProductID)
 		if err != nil {
 			return err
 		}
 
-		out := model.Image{
+		out = model.Image{
 			ID:        id,
 			ObjectKey: fmt.Sprintf("products/%v.jpg", in.ProductID),
 			ProductID: in.ProductID,
@@ -59,7 +59,10 @@ func (s *imagedb) Create(ctx context.Context, in model.Image) (model.Image, erro
 		}
 		return nil
 	})
+	if err != nil {
+		return model.Image{}, err
+	}
 
-	s.logger.WithContext(ctx).Info("Imagen creada", "image_id", id)
+	s.logger.WithContext(ctx).Info("Imagen creada en db", "image_id", out.ObjectKey)
 	return out, nil
 }
