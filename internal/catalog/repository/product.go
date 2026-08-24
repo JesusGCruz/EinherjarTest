@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"fmt"
 
 	postgres "code.nochebuena.dev/einherjar/db-postgres"
 	"github.com/JesusGCruz/internal/catalog/model"
@@ -32,7 +31,7 @@ func NewProduct(db postgres.Provider) Product {
 func (r *product) Create(ctx context.Context, p model.Product) error {
 	const q = `
 	INSERT INTO products (product_id, name, stock, created_at, updated_at)
-	VALUES ($1, $2, $3, $4, $5)
+	VALUES ($1, $2, $3, $4, $5);
 	`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
@@ -46,21 +45,14 @@ func (r *product) Create(ctx context.Context, p model.Product) error {
 }
 
 func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product, error) {
-	const q = `SELECT 
-	p.product_id, 
-	p.name AS product_name, 
-	p.stock,
-	p.created_at,
-	p.updated_at
-	FROM products p 
-	LEFT JOIN images i
-	ON p.product_id = i.product_id
-	ORDER BY p.name
+	const q = `
+	SELECT product_id, name, stock, created_at, updated_at
+	FROM products
+	ORDER BY name
 	LIMIT $1
 	OFFSET $2;`
 
 	offset := (page - 1) * limit
-	fmt.Printf("LIMIT %v OFFSET %v\n", limit, offset)
 	rows, err := r.db.GetExecutor(ctx).Query(ctx, q, limit, offset)
 	if err != nil {
 		return nil, r.db.HandleError(err)
@@ -84,12 +76,8 @@ func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product,
 }
 
 func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
-	const q = `SELECT 
-	product_id, 
-	name,
-	stock,
-	created_at,
-	updated_at
+	const q = `
+	SELECT product_id, name, stock, created_at, updated_at
 	FROM products
 	WHERE product_id = $1;`
 
@@ -101,9 +89,10 @@ func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
 }
 
 func (r *product) Update(ctx context.Context, p model.Product) error {
-	const q = `UPDATE products 
-		SET name = $1, stock = $2, update_at = $3
-		WHERE product_id = $4;`
+	const q = `
+	UPDATE products 
+	SET name = $1, stock = $2, update_at = $3
+	WHERE product_id = $4;`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,
 		p.Name, p.Stock, p.UpdatedAt, p.ID,

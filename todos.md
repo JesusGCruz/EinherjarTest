@@ -1,13 +1,25 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 24 de agosto 2026 - 13:05
+> Fecha de edición: 24 de agosto 2026 - 15:05
 
 ## Limpieza para antes del miercoles 26 de agosto
-- [ ] Separar completamente el modulo de auth
-    + [ ] Agregar `withAuth` en el wire general
-    + [ ] Descomentar los mw
+- [x] Separar completamente el modulo de auth
+    + [x] Agregar `withAuth` en el wire general
+    + [x] Descomentar los mw
 - [ ] Documentar un poco
 - [ ] Hacer funcionar lo que ya está (no agregar nada nuevo)
+- [ ] Limpiar los *todos* que quedarán innecesarios con la limpieza de service
+
+## Intento de Unix
+> Haz una sola cosa y hazla bien
+
+- [ ] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
+    + [ ] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
+    + [ ] image -> encargado de las imagenes, utiliza los 3 repos
+        - image_db -> para los datos de la imagen
+        - image_sm -> para los urls de la imagen como tal
+        - product -> para verificar si el producto al que será asignada la imagen existe
+    + [ ] list -> tambien usa los 3 repos, pero será el encargado de unir las 3 consultas para listar todos los datos necesarios.
 
 ## Products
 - [ ] Corregir (cambió la db) (otra vez 😈): 
