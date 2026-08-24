@@ -98,7 +98,7 @@ func (s *product) Update(ctx context.Context, in model.Product) (model.Product, 
 		return model.Product{}, err
 	}
 
-	s.logger.WithContext(ctx).Info("Producto Actualizado", "product_id", in.ID)
+	s.logger.WithContext(ctx).Info("Producto Actualizado", "product_id", out.ID)
 	return out, nil
 }
 
