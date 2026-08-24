@@ -34,12 +34,16 @@ func NewProduct(logger logging.Logger, repoP repository.Product, uow postgres.Un
 }
 
 func (s *product) Create(ctx context.Context, in model.Product) (model.Product, error) {
+	// Se limpia el nombre para quitar espacios en blanco al inicio/fin,
+	// o si son puros espacios devolvemos un error.
 	name, err := cleanName(in.Name)
 	if err != nil {
 		return model.Product{}, err
 	}
 
 	now := time.Now().UTC()
+	// Creamos el model.Product que se guardará en la db,
+	// con la fecha y hora de este momento, en formato UTC.
 	created := model.Product{
 		ID:    util.NewID(),
 		Name:  name,
@@ -58,6 +62,7 @@ func (s *product) Create(ctx context.Context, in model.Product) (model.Product, 
 }
 
 func (s *product) List(ctx context.Context, page, limit int64) ([]model.Product, error) {
+	// Se comprueba que los valores de page y limit sean validos, devolviendo un xerror si no.
 	if page <= 0 {
 		return nil, xerrors.InvalidInput("page debe ser mayor o igual a 1")
 	}
@@ -73,11 +78,14 @@ func (s *product) Get(ctx context.Context, id string) (model.Product, error) {
 }
 
 func (s *product) Update(ctx context.Context, in model.Product) (model.Product, error) {
+	// Limpiamos el nombre por el mismo caso de Create.
 	name, err := cleanName(in.Name)
 	if err != nil {
 		return model.Product{}, err
 	}
 
+	// Se crea la variable donde estarán los datos del model.Product que se actualizó.
+	// Debe estar afuera del uow para que sea accesible una vez que este termine.
 	var out model.Product
 	if err = s.uow.Do(ctx, func(ctx context.Context) error {
 		updated := model.Product{
@@ -92,6 +100,9 @@ func (s *product) Update(ctx context.Context, in model.Product) (model.Product, 
 		}
 
 		var err error
+		// Una vez que se actualizó con exito; se busca en la db para comprobar los cambios.
+		// Se declara err antes porque si se usa el operador ":=" out tambien será considerado
+		// una nueva variable, entonces la que declaramos antes de todo nunca se inicializa.
 		out, err = s.repoP.Get(ctx, in.ID)
 		return err
 	}); err != nil {

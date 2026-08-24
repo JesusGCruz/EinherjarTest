@@ -14,7 +14,7 @@
 > Haz una sola cosa y hazla bien
 
 - [ ] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
-    + [ ] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
+    + [x] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
     + [ ] image -> encargado de las imagenes, utiliza los 3 repos
         - image_db -> para los datos de la imagen
         - image_sm -> para los urls de la imagen como tal
@@ -22,11 +22,11 @@
     + [ ] list -> tambien usa los 3 repos, pero será el encargado de unir las 3 consultas para listar todos los datos necesarios.
 
 ## Products
-- [ ] Corregir (cambió la db) (otra vez 😈): 
-    + [ ] List
-    + [ ] Get
-    + [ ] Update
-    + [ ] Delete
+- [x] Corregir (cambió la db) (otra vez 😈): 
+    + [x] List
+    + [x] Get
+    + [x] Update
+    + [x] Delete
 
 ## Images
 - [ ] Agregar los métodos necesarios para insertar en la db
@@ -52,6 +52,6 @@
 - Como voy a confirmar que la subida de un archivo a minio fue exitosa, comprobar que exista el objeto cuando el link expire o crear un segundo endpoint tipo `/confirm`.
 - El bucket será privado, no? :p
 - Dondé estarán los contenedores de PostgreSQL y MinIO?
-- Como mantengo separado pero unido MinIO y la BD
+- Como mantengo separado pero unido MinIO y la BD (si la idea que estoy usando esta "bien").
 
 

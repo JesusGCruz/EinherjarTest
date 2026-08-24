@@ -52,6 +52,14 @@ func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product,
 	LIMIT $1
 	OFFSET $2;`
 
+	/*
+	 offset - los primeros N numeros que se quieren omitir.
+	 Se optiene restando 1 al numero de pagina y multiplicando por el limit
+	 (la cantidad de datos que se quieren).
+
+	 Ej. obteniendo los primeros 5 datos de la segunda pagina (datos del 6 al 10):
+	  ((2) - 1) * (5) = 5 // así omite los primeros 5
+	*/
 	offset := (page - 1) * limit
 	rows, err := r.db.GetExecutor(ctx).Query(ctx, q, limit, offset)
 	if err != nil {
@@ -59,6 +67,8 @@ func (r *product) List(ctx context.Context, page, limit int64) ([]model.Product,
 	}
 	defer rows.Close()
 
+	// Los productos obtenidos como rows se escanean para convertirlos en
+	// un slice de model.Product. Si alguno no se puede escanear se cancela todo.
 	out := []model.Product{}
 	for rows.Next() {
 		p, err := scanProduct(rows)
@@ -81,6 +91,7 @@ func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
 	FROM products
 	WHERE product_id = $1;`
 
+	// Al ser solo un producto (una row), no se usa for y se escanea directamente.
 	p, err := scanProduct(r.db.GetExecutor(ctx).QueryRow(ctx, q, id))
 	if err != nil {
 		return model.Product{}, r.db.HandleError(err)
