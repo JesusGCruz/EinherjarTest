@@ -27,13 +27,12 @@ type product struct {
 	logger    logging.Logger
 	validator valid.Validator
 	svcP      service.Product
-	svcI      service.ImageSM
 }
 
 var _ Product = (*product)(nil)
 
-func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product, svcI service.ImageSM) Product {
-	return &product{logger: logger, validator: validator, svcP: svcP, svcI: svcI}
+func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product) Product {
+	return &product{logger: logger, validator: validator, svcP: svcP}
 }
 
 func (h *product) Create(w http.ResponseWriter, r *http.Request) {
@@ -48,12 +47,16 @@ func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 
 func (h *product) List(w http.ResponseWriter, r *http.Request) {
 	pageStr := r.URL.Query().Get("page")
+
+	// valores predeterminados
 	if pageStr == "" {
+		// si no se incluye la page, se mostrara la primera
 		pageStr = "1"
 	}
 
 	limitStr := r.URL.Query().Get("limit")
 	if limitStr == "" {
+		// si no se incluye el limit, se mostraran 10 datos
 		limitStr = "10"
 	}
 
@@ -75,13 +78,7 @@ func (h *product) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	urls, err := h.svcI.PresignedListObjects(r.Context(), dto.IDsFromProducts(ps))
-	if err != nil {
-		httputil.Error(h.logger, w, r, err)
-		return
-	}
-	httputil.JSON(w, http.StatusOK, dto.ToProductList(ps, urls, int(page)))
-
+	httputil.JSON(w, http.StatusOK, dto.FromProducts(ps, page))
 }
 
 func (h *product) Get(w http.ResponseWriter, r *http.Request) {
@@ -91,14 +88,7 @@ func (h *product) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	u, err := h.svcI.PresignedGetObject(r.Context(), "")
-	if err != nil {
-		httputil.Error(h.logger, w, r, err)
-		return
-	}
-
-	httputil.JSON(w, http.StatusOK, dto.FromProductAndURL(p, u))
-	// httputil.JSON(w, http.StatusOK, dto.FromProduct(p))
+	httputil.JSON(w, http.StatusOK, dto.FromProduct(p))
 }
 
 func (h *product) Update(w http.ResponseWriter, r *http.Request) {

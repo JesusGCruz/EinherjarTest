@@ -91,7 +91,7 @@ func (r *product) Get(ctx context.Context, id string) (model.Product, error) {
 func (r *product) Update(ctx context.Context, p model.Product) error {
 	const q = `
 	UPDATE products 
-	SET name = $1, stock = $2, update_at = $3
+	SET name = $1, stock = $2, updated_at = $3
 	WHERE product_id = $4;`
 
 	_, err := r.db.GetExecutor(ctx).Exec(ctx, q,

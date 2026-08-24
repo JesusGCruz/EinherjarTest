@@ -29,7 +29,7 @@ func Wire(lc launcher.Launcher,
 	svcISM := service.NewImage(logger, repoISM)
 	svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
 
-	hP := handler.NewProduct(logger, validator, svcP, svcISM)
+	hP := handler.NewProduct(logger, validator, svcP)
 	hI := handler.NewImage(logger, validator, svcIDB, svcISM)
 
 	lc.BeforeStart(func() error {

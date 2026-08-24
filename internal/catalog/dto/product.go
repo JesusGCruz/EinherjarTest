@@ -21,8 +21,8 @@ func (r CreateProduct) ToModel() model.Product {
 }
 
 type UpdateProduct struct {
-	Name  string `json:"name" validate:"required,min=1,max=140"`
-	Stock int    `json:"stock" validate:"required,min=1"`
+	Name  string `json:"name" validate:"required,min=1"`
+	Stock int    `json:"stock" validate:"required,min=0"`
 }
 
 func (r UpdateProduct) ToModel(id string) model.Product {
@@ -66,20 +66,13 @@ func FromProductAndURL(p model.Product, u string) Product {
 type ProductList struct {
 	Products []Product `json:"products"`
 	Count    int       `json:"count"`
-	Page     int       `json:"page"`
+	Page     int64       `json:"page"`
 }
 
-func FromProducts(ps []model.Product) ProductList {
+func FromProducts(ps []model.Product, page int64) ProductList {
 	products := make([]Product, 0, len(ps))
 	for _, p := range ps {
 		products = append(products, FromProduct(p))
-	}
-	return ProductList{Products: products, Count: len(products)}
-}
-func ToProductList(ps []model.Product, urls []string, page int) ProductList {
-	products := make([]Product, 0, len(ps))
-	for i, p := range ps {
-		products = append(products, FromProductAndURL(p, urls[i]))
 	}
 	return ProductList{Products: products, Count: len(products), Page: page}
 }
