@@ -1,6 +1,13 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 22 de agosto 2026 - 22:47
+> Fecha de edición: 24 de agosto 2026 - 13:05
+
+## Limpieza para antes del miercoles 26 de agosto
+- [ ] Separar completamente el modulo de auth
+    + [ ] Agregar `withAuth` en el wire general
+    + [ ] Descomentar los mw
+- [ ] Documentar un poco
+- [ ] Hacer funcionar lo que ya está (no agregar nada nuevo)
 
 ## Products
 - [ ] Corregir (cambió la db) (otra vez 😈): 

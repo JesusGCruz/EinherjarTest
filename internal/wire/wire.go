@@ -55,14 +55,12 @@ func Run() error {
 			corsMW,
 		),
 	)
-	// signer := authjwt.NewHMACSigner([]byte(os.Getenv("JWT_SECRET")))
-	// srv.Use(authjwt.AuthMiddleware(logger, signer, []string{"/login", "/health"}))
-	// srv.Use(authmw.EnrichmentMiddleware(logger, &service.Enricher{}))
 
 	lc := launcher.New(logger, cfg.Launcher)
 	lc.Append(db, blob, srv)
 
 	withHealth(lc, srv, logger, cfg.Health, db, blob)
+	//withAuth(lc, logger, srv)
 	withCatalog(lc, srv, logger, validator, db, blob)
 
 	return lc.Run()

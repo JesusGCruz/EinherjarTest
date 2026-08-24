@@ -7,13 +7,20 @@ import (
 	"code.nochebuena.dev/einherjar/contracts/security"
 )
 
-var _ authmw.IdentityEnricher = (*Enricher)(nil)
+var _ authmw.IdentityEnricher = (*enricher)(nil)
 
-type Enricher struct {
+type enricher struct {
 	// users UserRepository
 }
 
-func (e *Enricher) Enrich(ctx context.Context, uid string, claims map[string]any) (security.Identity, error) {
+// Debería ir el repository de users, para así poder validar con el método de Enrich
+func NewIdentityEnricher(userRepo any) authmw.IdentityEnricher {
+	return &enricher{
+		// users: userRepo
+	}
+}
+
+func (e *enricher) Enrich(ctx context.Context, uid string, claims map[string]any) (security.Identity, error) {
 	// Buscando en la db si existe un usuario con ese uid
 	// u, err := e.users.FindByID(ctx,uid)
 	// if err != nil {

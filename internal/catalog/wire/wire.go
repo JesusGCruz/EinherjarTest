@@ -7,7 +7,6 @@ import (
 	postgres "code.nochebuena.dev/einherjar/db-postgres"
 	storageminio "code.nochebuena.dev/einherjar/storage-minio"
 	"code.nochebuena.dev/einherjar/web/server"
-	handlerA "github.com/JesusGCruz/internal/auth/handler"
 	"github.com/JesusGCruz/internal/catalog/handler"
 	"github.com/JesusGCruz/internal/catalog/repository"
 	"github.com/JesusGCruz/internal/catalog/service"
@@ -32,10 +31,8 @@ func Wire(lc launcher.Launcher,
 
 	hP := handler.NewProduct(logger, validator, svcP, svcISM)
 	hI := handler.NewImage(logger, validator, svcIDB, svcISM)
-	hA := handlerA.NewAuthTest(logger)
 
 	lc.BeforeStart(func() error {
-		srv.Post("/login", hA.Login)
 		srv.Route("/api/v2/products", func(r chi.Router) {
 			r.Post("/", hP.Create)
 			r.Post("/{id}/images", hI.Create)
