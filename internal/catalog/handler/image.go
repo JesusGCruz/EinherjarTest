@@ -16,6 +16,7 @@ import (
 type Image interface {
 	Create(w http.ResponseWriter, r *http.Request)
 	Update(w http.ResponseWriter, r *http.Request)
+	Delete(w http.ResponseWriter, r *http.Request)
 }
 
 type image struct {
@@ -63,7 +64,7 @@ func (h *image) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	imageID := chi.URLParam(r, "image_id")
-	if productID == "" {
+	if imageID == "" {
 		httputil.Error(h.logger, w, r,
 			xerrors.InvalidInput("image_id es requerido"),
 		)
@@ -77,4 +78,26 @@ func (h *image) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, http.StatusOK, dto.FromImageURL(iu))
+}
+
+func (h *image) Delete(w http.ResponseWriter, r *http.Request) {
+	productID := chi.URLParam(r, "product_id")
+	if productID == "" {
+		httputil.Error(h.logger, w, r,
+			xerrors.InvalidInput("product_id es requerido"),
+		)
+		return
+	}
+
+	imageID := chi.URLParam(r, "image_id")
+	if imageID == "" {
+		httputil.Error(h.logger, w, r,
+			xerrors.InvalidInput("image_id es requerido"),
+		)
+		return
+	}
+
+	h.svc.Delete(r.Context(), model.Image{ID: imageID, ProductID: productID})
+
+	httputil.NoContent(w)
 }

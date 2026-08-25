@@ -14,6 +14,7 @@ type ImageSM interface {
 	PresignedPutObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
 	PresignedGetObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
 	PresignedListObjects(ctx context.Context, bucketNames []string, objectKeys []string, expires time.Duration) ([]string, error)
+	RemoveObject(ctx context.Context, objectkey string) error
 }
 
 type imagesm struct {
@@ -69,7 +70,23 @@ func (r *imagesm) PresignedListObjects(ctx context.Context, bucketNames []string
 	return out, nil
 }
 
-func objectExists(r *imagesm, ctx context.Context, bucketName, id string) error {
-	_, err := r.sm.Native().StatObject(ctx, bucketName, id, miniogo.StatObjectOptions{})
-	return err
+func (r *imagesm) RemoveObject(ctx context.Context, objectkey string) error {
+	bucketName, key := util.SplitImageKey(objectkey)
+	if err := objectExists(r,ctx,bucketName,key); err != nil {
+		return err
+	}
+
+	if err := r.sm.RemoveObject(ctx, bucketName, key, miniogo.RemoveObjectOptions{}); err != nil {
+		return r.sm.HandleError(err)
+	}
+
+	return nil
+}
+
+// objectExists retorna un xerror si el objeto indicado no existe o no es accesible.
+// Se acaba de detectar que esto no va en repo, las validaciones se hacen en service,
+// por tiempo se dejará así, pero será agregado a los todos.
+func objectExists(r *imagesm, ctx context.Context, bucketName, key string) error {
+	_, err := r.sm.Native().StatObject(ctx, bucketName, key, miniogo.StatObjectOptions{})
+	return r.sm.HandleError(err)
 }

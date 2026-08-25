@@ -1,6 +1,6 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 25 de agosto 2026 - 00:00
+> Fecha de edición: 25 de agosto 2026 - 12:10
 
 ## Limpieza para antes del miercoles 26 de agosto
 - [x] Separar completamente el modulo de auth
@@ -33,6 +33,7 @@
 - [ ] Implementar `ImageDB` en las capas superiores a *repository*
 - [ ] Cambiar el status a las imagenes ya guardadas.
 - [ ] Agregar el tiempo de expiración de los urls generados.
+- [ ] Exportar y quitar el uso de `objectExists` en *repository*, las validaciones son en *service*.
 
 ## DB
 - [x] Ya que *FK* de products --> images está al revés, un producto puede tener varías imágenes (de frente, de espalda, etc.) no solo **una** como se pensó inicialmente.

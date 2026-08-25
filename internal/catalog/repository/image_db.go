@@ -70,5 +70,14 @@ func (r *imagedb) Update(ctx context.Context, i model.Image) error {
 }
 
 func (r *imagedb) Delete(ctx context.Context, id string) error {
+	const q = `
+	DELETE FROM images
+	WHERE image_id = $1
+	`
+	_, err := r.db.GetExecutor(ctx).Exec(ctx, q, id)
+	if err != nil {
+		return r.db.HandleError(err)
+	}
+
 	return nil
 }

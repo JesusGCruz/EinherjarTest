@@ -13,8 +13,10 @@ import (
 )
 
 type Image interface {
+	// Posible cambio, ya que Create solo utiliza el ProductID.
 	Create(ctx context.Context, in model.Image) (model.ImageURL, error)
 	Update(ctx context.Context, in model.Image) (model.ImageURL, error)
+	Delete(ctx context.Context, in model.Image) error
 }
 
 // Con las imagenes será diferente, ya que debemos crear el registro en la db,
@@ -62,7 +64,7 @@ func (s *image) Create(ctx context.Context, in model.Image) (model.ImageURL, err
 
 	// Generamos los 2 ids que ocupa nuestra imagen (una para db y otra minio)
 	id := util.NewID()
-	objectKey := fmt.Sprintf("%v/%v/%v.jpg", bucketName, in.ProductID, id)
+	objectKey := newObjectKey(bucketName, in.ProductID, id)
 
 	// Generamos primero el link para guardar,
 	// ya que si esto falla es innecesario intentar guardar el registro en la db.
@@ -95,6 +97,7 @@ func (s *image) Create(ctx context.Context, in model.Image) (model.ImageURL, err
 		URL:   urlPut,
 	}
 
+	s.logger.WithContext(ctx).Info("Image creada", "image_id", out.Image.ID)
 	return out, nil
 }
 
@@ -153,5 +156,30 @@ func (s *image) Update(ctx context.Context, in model.Image) (model.ImageURL, err
 		return model.ImageURL{}, err
 	}
 
+	s.logger.WithContext(ctx).Info("Image actualizada", "image_id", out.Image.ID)
 	return out, nil
+}
+
+// Investigar como hacer un rollback en caso de que una falle.
+// Por ejemplo que sí se elimine de minio, pero no de la db.
+func (s *image) Delete(ctx context.Context, in model.Image) error {
+	_, err := s.repoProd.Get(ctx, in.ProductID)
+	if err != nil {
+		return err
+	}
+
+	if err = s.repoImaSM.RemoveObject(ctx, newObjectKey(bucketName, in.ProductID, in.ID)); err != nil {
+		return err
+	}
+
+	if err = s.repoImaDB.Delete(ctx, in.ID); err != nil {
+		return err
+	}
+
+	s.logger.WithContext(ctx).Info("Image eliminada", "image_id", in.ID)
+	return nil
+}
+
+func newObjectKey(bucketName, productID, imageID string) string {
+	return fmt.Sprintf("%v/%v/%v.jpg", bucketName, productID, imageID)
 }

@@ -36,7 +36,7 @@ func Wire(lc launcher.Launcher,
 
 	// Entonces sus handlers solo satisfacen las necesidades de su service.
 	hP := handler.NewProduct(logger, validator, svcP)
-	//
+	// Handler Image ahora solo se encarga de las operaciones propias de las imagenes.
 	hI := handler.NewImage(logger, validator, svcI)
 
 	lc.BeforeStart(func() error {
@@ -44,6 +44,7 @@ func Wire(lc launcher.Launcher,
 			r.Post("/", hP.Create)
 			r.Post("/{product_id}/images", hI.Create)
 			r.Put("/{product_id}/images/{image_id}", hI.Update)
+			r.Delete("/{product_id}/images/{image_id}", hI.Delete)
 			r.Get("/", hP.List)
 			r.Get("/{id}", hP.Get)
 			r.Put("/{id}", hP.Update)
