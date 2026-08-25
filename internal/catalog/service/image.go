@@ -14,7 +14,7 @@ import (
 
 type Image interface {
 	Create(ctx context.Context, in model.Image) (model.ImageURL, error)
-	Get(ctx context.Context, in model.Image) (model.ImageURL, error)
+	Update(ctx context.Context, in model.Image) (model.ImageURL, error)
 }
 
 // Con las imagenes será diferente, ya que debemos crear el registro en la db,
@@ -98,6 +98,28 @@ func (s *image) Create(ctx context.Context, in model.Image) (model.ImageURL, err
 	return out, nil
 }
 
-func (s *image) Get(ctx context.Context, in model.Image) (model.ImageURL, error) {
+// Update va a funcionar casi igual que Create, pero aún así debe seguir un flujo concreto:
+//   - Verificar que el objeto exista
+//   - Generar el link para actualizar
+//   - Actualizar el registro en la db
+func (s *image) Update(ctx context.Context, in model.Image) (model.ImageURL, error) {
+	_, err := s.repoProd.Get(ctx, in.ProductID)
+	if err != nil {
+		return model.ImageURL{}, err
+	}
+
+	// Esta vez usaremos uow para:
+	// 	- Obtener los datos de la imagen que se va a actualizar
+	// 	- 
+	if err := s.uow.Do(ctx, func(ctx context.Context) error {
+		_, err := s.repoImaSM.PresignedPutObject(ctx, "", 10*time.Minute)
+		if err != nil {
+			return err
+		}
+		return nil
+	}); err != nil {
+		return model.ImageURL{}, err
+	}
+
 	return model.ImageURL{}, nil
 }

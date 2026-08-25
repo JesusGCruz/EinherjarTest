@@ -1,6 +1,6 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 24 de agosto 2026 - 15:05
+> Fecha de edición: 25 de agosto 2026 - 00:00
 
 ## Limpieza para antes del miercoles 26 de agosto
 - [x] Separar completamente el modulo de auth
@@ -49,9 +49,14 @@
 ## Preguntas al Teach Lead
 - Estructura del proyecto, dondé va el config, un config por módulo o uno general.
 - Si la arquitectura que tengo ahorita está más o menos bien.
-- Como voy a confirmar que la subida de un archivo a minio fue exitosa, comprobar que exista el objeto cuando el link expire o crear un segundo endpoint tipo `/confirm`.
+- Como voy a confirmar que la subida de un archivo a minio fue exitosa, comprobar que exista el objeto cuando el url expire o crear un segundo endpoint tipo `/confirm`.
 - El bucket será privado, no? :p
 - Dondé estarán los contenedores de PostgreSQL y MinIO?
 - Como mantengo separado pero unido MinIO y la BD (si la idea que estoy usando esta "bien").
+- Como implemento `worker`, para crear: 
+    + Una tarea que despues de que expire el *url Put* de `MinIO` valide si sí se subió algo.
+        - En caso de que sí: actualice el `status` de la db de **PENDING** a **CONFIRMED**.
+        - En caso de que no: borre el registro de la db.
+    + Una tarea para eliminar los los objectos que sí se subieron a `MinIO`, pero no tienen registro en la db (objetos huerfanos).
 
 
