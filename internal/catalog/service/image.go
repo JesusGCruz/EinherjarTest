@@ -1,0 +1,103 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"code.nochebuena.dev/einherjar/contracts/logging"
+	postgres "code.nochebuena.dev/einherjar/db-postgres"
+	"github.com/JesusGCruz/internal/catalog/model"
+	"github.com/JesusGCruz/internal/catalog/repository"
+	"github.com/JesusGCruz/internal/catalog/util"
+)
+
+type Image interface {
+	Create(ctx context.Context, in model.Image) (model.ImageURL, error)
+	Get(ctx context.Context, in model.Image) (model.ImageURL, error)
+}
+
+// Con las imagenes será diferente, ya que debemos crear el registro en la db,
+// además de guardar la img en minio. El repo de product será para validaciones de existencias.
+type image struct {
+	logger    logging.Logger
+	uow       postgres.UnitOfWork
+	repoImaDB repository.ImageDB
+	repoImaSM repository.ImageSM
+	repoProd  repository.Product
+}
+
+var _ Image = (*image)(nil)
+
+func NewImage(
+	logger logging.Logger,
+	uow postgres.UnitOfWork,
+	repoImaDB repository.ImageDB,
+	repoImaSM repository.ImageSM,
+	repoProd repository.Product,
+) Image {
+	return &image{
+		logger:    logger,
+		uow:       uow,
+		repoImaDB: repoImaDB,
+		repoImaSM: repoImaSM,
+		repoProd:  repoProd,
+	}
+}
+
+// No creo que esto sea correcto, tal vez debería ir dentro del model de la imagen.
+var bucketName string = "products"
+
+// Create debe seguir el siguiente flujo para "crear" una imagen de manera correcta,
+// en caso de que un solo paso falle todo se debe cancelar:
+//   - Verificar si el producto al que se hace referencia existe.
+//   - Generar el link para guardar en minio
+//   - Crear el registro en la db
+func (s *image) Create(ctx context.Context, in model.Image) (model.ImageURL, error) {
+	// Get ya devuelve un xerrors si el producto no existe.
+	_, err := s.repoProd.Get(ctx, in.ProductID)
+	if err != nil {
+		return model.ImageURL{}, err
+	}
+
+	// Generamos los 2 ids que ocupa nuestra imagen (una para db y otra minio)
+	id := util.NewID()
+	objectKey := fmt.Sprintf("%v/%v/%v.jpg", bucketName, in.ProductID, id)
+
+	// Generamos primero el link para guardar,
+	// ya que si esto falla es innecesario intentar guardar el registro en la db.
+	urlPut, err := s.repoImaSM.PresignedPutObject(ctx, objectKey, 10*time.Minute)
+	if err != nil {
+		return model.ImageURL{}, err
+	}
+
+	// Ahora declaramos el modelo de la imagen que se va a crear en la db
+	now := time.Now().UTC()
+	created := model.Image{
+		ID:        id,
+		ObjectKey: objectKey,
+		ProductID: in.ProductID,
+		Status:    "PENDING",
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+	// Guardamos ese registro en la db
+	err = s.repoImaDB.Create(ctx, created)
+	if err != nil {
+		return model.ImageURL{}, err
+	}
+
+	// Declaramos la variable que, como todo salio bien,
+	// tendrá todos los datos que necesitamos retornar.
+	// (tal vez sea necesario una func FromImage)
+	out := model.ImageURL{
+		Image: created,
+		URL:   urlPut,
+	}
+
+	return out, nil
+}
+
+func (s *image) Get(ctx context.Context, in model.Image) (model.ImageURL, error) {
+	return model.ImageURL{}, nil
+}

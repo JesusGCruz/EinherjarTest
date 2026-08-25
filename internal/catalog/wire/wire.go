@@ -23,19 +23,21 @@ func Wire(lc launcher.Launcher,
 	// El repo de products solo sabe de bases de datos,
 	// es su unica responsabilidad y la hace bien.
 	repoP := repository.NewProduct(db)
-	repoISM := repository.NewImage(blob)
+	repoISM := repository.NewImageSM(blob)
 	repoIDB := repository.NewImageDB(db)
 
 	uow := postgres.NewUnitOfWork(logger, db)
 	// Así mismo, el service no conoce de imagenes u otras db,
 	// se encarga de hacer solo lo suyo, solo productos.
 	svcP := service.NewProduct(logger, repoP, uow)
-	svcISM := service.NewImage(logger, repoISM)
-	svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
+	// svcISM := service.NewImageSM(logger, repoISM)
+	// svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
+	svcI := service.NewImage(logger, uow, repoIDB, repoISM, repoP)
 
 	// Entonces sus handlers solo satisfacen las necesidades de su service.
 	hP := handler.NewProduct(logger, validator, svcP)
-	hI := handler.NewImage(logger, validator, svcIDB, svcISM)
+	// 
+	hI := handler.NewImage(logger, validator, svcI)
 
 	lc.BeforeStart(func() error {
 		srv.Route("/api/v2/products", func(r chi.Router) {
