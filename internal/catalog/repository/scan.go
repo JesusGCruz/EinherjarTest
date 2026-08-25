@@ -22,3 +22,16 @@ func scanProduct(s scanner) (model.Product, error) {
 	return p, nil
 
 }
+
+func scanImage(s scanner) (model.Image, error) {
+	var (
+		i   model.Image
+		err error
+	)
+	err = s.Scan(&i.ID, &i.ObjectKey, &i.ProductID, &i.Status, &i.CreatedAt, &i.UpdatedAt)
+	if err != nil {
+		return model.Image{}, nil
+	}
+
+	return i, nil
+}

@@ -102,24 +102,56 @@ func (s *image) Create(ctx context.Context, in model.Image) (model.ImageURL, err
 //   - Verificar que el objeto exista
 //   - Generar el link para actualizar
 //   - Actualizar el registro en la db
+//
+// Aunque solo pueda actualizar la Imagen como tal y no los registros de la db.
 func (s *image) Update(ctx context.Context, in model.Image) (model.ImageURL, error) {
+	// Verificar si el objeto existe
 	_, err := s.repoProd.Get(ctx, in.ProductID)
 	if err != nil {
 		return model.ImageURL{}, err
 	}
 
+	var out model.ImageURL
+	expires := 10 * time.Minute
 	// Esta vez usaremos uow para:
 	// 	- Obtener los datos de la imagen que se va a actualizar
-	// 	- 
+	// 	- Generar el link para actualizar
+	// 	- Actualizar los campos de la db
+	// Aunque no sé hasta que punto es correcto meter minio al uow
 	if err := s.uow.Do(ctx, func(ctx context.Context) error {
-		_, err := s.repoImaSM.PresignedPutObject(ctx, "", 10*time.Minute)
+		i, err := s.repoImaDB.Get(ctx, in.ID)
 		if err != nil {
 			return err
+		}
+
+		urlPut, err := s.repoImaSM.PresignedPutObject(ctx, i.ObjectKey, expires)
+		if err != nil {
+			return err
+		}
+
+		updated := model.Image{
+			ID:        i.ID,
+			ObjectKey: i.ObjectKey,
+			ProductID: i.ProductID,
+			Status:    i.Status,
+			CreatedAt: i.CreatedAt,
+			UpdatedAt: time.Now().UTC(),
+		}
+		err = s.repoImaDB.Update(ctx, updated)
+		if err != nil {
+			return err
+		}
+
+		// tal vez debería volver a hacer el get
+
+		out = model.ImageURL{
+			Image: updated,
+			URL:   urlPut,
 		}
 		return nil
 	}); err != nil {
 		return model.ImageURL{}, err
 	}
 
-	return model.ImageURL{}, nil
+	return out, nil
 }

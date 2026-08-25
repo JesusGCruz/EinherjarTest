@@ -29,7 +29,7 @@
     + [x] Delete
 
 ## Images
-- [ ] Agregar los métodos necesarios para insertar en la db
+- [x] Agregar los métodos necesarios para insertar en la db
 - [ ] Implementar `ImageDB` en las capas superiores a *repository*
 - [ ] Cambiar el status a las imagenes ya guardadas.
 - [ ] Agregar el tiempo de expiración de los urls generados.

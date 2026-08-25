@@ -15,6 +15,7 @@ import (
 
 type Image interface {
 	Create(w http.ResponseWriter, r *http.Request)
+	Update(w http.ResponseWriter, r *http.Request)
 }
 
 type image struct {
@@ -35,7 +36,7 @@ func NewImage(logger logging.Logger, validator valid.Validator, svc service.Imag
 
 func (h *image) Create(w http.ResponseWriter, r *http.Request) {
 	// Sin dto porque solo ocupamos el productID para crear la imagen.
-	productID := chi.URLParam(r, "id")
+	productID := chi.URLParam(r, "product_id")
 	if productID == "" {
 		httputil.Error(h.logger, w, r,
 			xerrors.InvalidInput("product_id es requerido"),
@@ -46,6 +47,33 @@ func (h *image) Create(w http.ResponseWriter, r *http.Request) {
 	iu, err := h.svc.Create(r.Context(), model.Image{ProductID: productID})
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, dto.FromImageURL(iu))
+}
+
+func (h *image) Update(w http.ResponseWriter, r *http.Request) {
+	productID := chi.URLParam(r, "product_id")
+	if productID == "" {
+		httputil.Error(h.logger, w, r,
+			xerrors.InvalidInput("product_id es requerido"),
+		)
+		return
+	}
+
+	imageID := chi.URLParam(r, "image_id")
+	if productID == "" {
+		httputil.Error(h.logger, w, r,
+			xerrors.InvalidInput("image_id es requerido"),
+		)
+		return
+	}
+
+	iu, err := h.svc.Update(r.Context(), model.Image{ID: imageID, ProductID: productID})
+	if err != nil {
+		httputil.Error(h.logger, w, r, err)
+		return
 	}
 
 	httputil.JSON(w, http.StatusOK, dto.FromImageURL(iu))

@@ -7,9 +7,6 @@ import (
 )
 
 // Image Requests
-type GetImage struct {
-	ID string `json:"image_id" validate:"required"`
-}
 
 // Image Responses
 type Image struct {
@@ -24,8 +21,10 @@ type Image struct {
 func (r Image) ToModel() model.Image {
 	return model.Image{
 		ID:        r.ID,
+		ObjectKey: r.ObjectKey,
 		Status:    r.Status,
 		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
 	}
 }
 
@@ -40,30 +39,11 @@ func FromImageURL(iu model.ImageURL) Image {
 	}
 }
 
-type PutImage struct {
-	ID        string `json:"image_id"`
-	UploadURL string `json:"upload_url"`
-	ExpiresIn string `json:"expires_in"`
-}
-
 func FromImage(i model.Image) Image {
 	return Image{
 		ID:        i.ID,
 		ObjectKey: i.ObjectKey,
 		Status:    i.Status,
-		CreatedAt: i.CreatedAt,
-		UpdatedAt: i.UpdatedAt,
-	}
-}
-
-
-// borrar
-func FromImageAndURL(i model.Image, url string) Image {
-	return Image{
-		ID:        i.ID,
-		ObjectKey: i.ObjectKey,
-		Status:    i.Status,
-		URL:       url,
 		CreatedAt: i.CreatedAt,
 		UpdatedAt: i.UpdatedAt,
 	}
