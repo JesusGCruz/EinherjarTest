@@ -27,12 +27,23 @@ type product struct {
 	logger    logging.Logger
 	validator valid.Validator
 	svcP      service.Product
+	svcC      service.Catalog
 }
 
 var _ Product = (*product)(nil)
 
-func NewProduct(logger logging.Logger, validator valid.Validator, svcP service.Product) Product {
-	return &product{logger: logger, validator: validator, svcP: svcP}
+func NewProduct(
+	logger logging.Logger,
+	validator valid.Validator,
+	svcP service.Product,
+	svcC service.Catalog,
+) Product {
+	return &product{
+		logger:    logger,
+		validator: validator,
+		svcP:      svcP,
+		svcC:      svcC,
+	}
 }
 
 func (h *product) Create(w http.ResponseWriter, r *http.Request) {
@@ -47,55 +58,43 @@ func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *product) List(w http.ResponseWriter, r *http.Request) {
-
-	// Valores predeterminados en caso de que sean omitidos de la url:
 	pageStr := r.URL.Query().Get("page")
 	if pageStr == "" {
-		// si no se incluye la page, se mostrara la primera.
 		pageStr = "1"
 	}
-
-	limitStr := r.URL.Query().Get("limit")
-	if limitStr == "" {
-		// si no se incluye el limit, se mostraran 10 datos.
-		limitStr = "10"
-	}
-
-	// Una vez que ya tenemos los valores de page y limit los convertimos a número.
-	// En caso de que sean otra cosa (como un caracter) devolvemos el error (que es un xerrors).
 	page, err := util.ParseInt(pageStr)
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
+	limitStr := r.URL.Query().Get("limit")
+	if limitStr == "" {
+		limitStr = "10"
+	}
 	limit, err := util.ParseInt(limitStr)
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
-	// Con todos los datos validos ya podemos pasarle los datos al service.
-	ps, err := h.svcP.List(r.Context(), page, limit)
+	pds, err := h.svcC.List(r.Context(), page, limit)
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
-	_ = ps
-	// Para que, si todo salió bien, respondamos un dto.ProductsList.
-	// dto.FromProducts se encarga de convertir nuestros models a dtos, además le agrega la pagina.
-	// httputil.JSON(w, http.StatusOK, dto.FromProducts(ps, page))
+
+	httputil.JSON(w, http.StatusOK, dto.NewProductList(pds, page))
 }
 
 func (h *product) Get(w http.ResponseWriter, r *http.Request) {
-	// Obtenemos el id que viene como parametro en la url (/{id})
-	p, err := h.svcP.Get(r.Context(), chi.URLParam(r, "id"))
+	pd, err := h.svcC.Get(r.Context(), chi.URLParam(r, "id"))
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
-	httputil.JSON(w, http.StatusOK, dto.FromProduct(p))
+	httputil.JSON(w, http.StatusOK, pd)
 }
 
 // Como necesitamos el id que viene en la url no podemos usar httputil
