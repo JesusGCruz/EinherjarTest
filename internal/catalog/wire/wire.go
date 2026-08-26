@@ -7,7 +7,6 @@ import (
 	postgres "code.nochebuena.dev/einherjar/db-postgres"
 	storageminio "code.nochebuena.dev/einherjar/storage-minio"
 	"code.nochebuena.dev/einherjar/web/server"
-	handlerA "github.com/JesusGCruz/internal/auth/handler"
 	"github.com/JesusGCruz/internal/catalog/handler"
 	"github.com/JesusGCruz/internal/catalog/repository"
 	"github.com/JesusGCruz/internal/catalog/service"
@@ -21,21 +20,37 @@ func Wire(lc launcher.Launcher,
 	db postgres.Component,
 	blob storageminio.Component,
 ) {
+	// El repo de products solo sabe de bases de datos,
+	// es su unica responsabilidad y la hace bien.
 	repoP := repository.NewProduct(db)
-	repoI := repository.NewImage(blob)
-	svcP := service.NewProduct(logger, repoP, postgres.NewUnitOfWork(logger, db))
-	svcI := service.NewImage(logger, repoI)
-	hP := handler.NewProduct(logger, validator, svcP, svcI)
+	repoISM := repository.NewImageSM(blob)
+	repoIDB := repository.NewImageDB(db)
+
+	uow := postgres.NewUnitOfWork(logger, db)
+	// Así mismo, el service no conoce de imagenes u otras db,
+	// se encarga de hacer solo lo suyo, solo productos.
+	svcP := service.NewProduct(logger, repoP, uow)
+	// svcISM := service.NewImageSM(logger, repoISM)
+	// svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
+	svcI := service.NewImage(logger, uow, repoIDB, repoISM, repoP)
+
+	svcC := service.NewCatalog(logger, uow, repoP, repoIDB, repoISM)
+
+	// Entonces sus handlers solo satisfacen las necesidades de su service.
+	hP := handler.NewProduct(logger, validator, svcP)
+	// Handler Image ahora solo se encarga de las operaciones propias de las imagenes.
 	hI := handler.NewImage(logger, validator, svcI)
-	hA := handlerA.NewAuthTest(logger)
+
+	hC := handler.NewCatalog(logger, validator, svcC)
 
 	lc.BeforeStart(func() error {
-		srv.Post("/login", hA.Login)
 		srv.Route("/api/v2/products", func(r chi.Router) {
 			r.Post("/", hP.Create)
-			r.Post("/{id}/images", hI.PutObject)
-			r.Get("/", hP.List)
-			r.Get("/{id}", hP.Get)
+			r.Post("/{product_id}/images", hI.Create)
+			r.Put("/{product_id}/images/{image_id}", hI.Update)
+			r.Delete("/{product_id}/images/{image_id}", hI.Delete)
+			r.Get("/", hC.List)
+			r.Get("/{id}", hC.Get)
 			r.Put("/{id}", hP.Update)
 			r.Delete("/{id}", hP.Delete)
 		})

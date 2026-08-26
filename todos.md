@@ -1,0 +1,63 @@
+# Pendientes de EINHERJARTest
+> Módulo: Catalogo de Productos
+> Fecha de edición: 25 de agosto 2026 - 12:10
+
+## Limpieza para antes del miercoles 26 de agosto
+- [x] Separar completamente el modulo de auth
+    + [x] Agregar `withAuth` en el wire general
+    + [x] Descomentar los mw
+- [ ] Documentar un poco
+- [ ] Hacer funcionar lo que ya está (no agregar nada nuevo)
+- [ ] Limpiar los *todos* que quedarán innecesarios con la limpieza de service
+
+## Intento de Unix
+> Haz una sola cosa y hazla bien
+
+- [ ] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
+    + [x] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
+    + [ ] image -> encargado de las imagenes, utiliza los 3 repos
+        - image_db -> para los datos de la imagen
+        - image_sm -> para los urls de la imagen como tal
+        - product -> para verificar si el producto al que será asignada la imagen existe
+    + [ ] list -> tambien usa los 3 repos, pero será el encargado de unir las 3 consultas para listar todos los datos necesarios.
+
+## Products
+- [x] Corregir (cambió la db) (otra vez 😈): 
+    + [x] List
+    + [x] Get
+    + [x] Update
+    + [x] Delete
+
+## Images
+- [x] Agregar los métodos necesarios para insertar en la db
+- [ ] Implementar `ImageDB` en las capas superiores a *repository*
+- [ ] Cambiar el status a las imagenes ya guardadas.
+- [ ] Agregar el tiempo de expiración de los urls generados.
+- [ ] Exportar y quitar el uso de `objectExists` en *repository*, las validaciones son en *service*.
+
+## DB
+- [x] Ya que *FK* de products --> images está al revés, un producto puede tener varías imágenes (de frente, de espalda, etc.) no solo **una** como se pensó inicialmente.
+- [x] Agregar otro `id` para images, uno que referencie al objeto y otro al registro en la db.
+- [ ] Investigar la query (`SELECT`) para listar los productos y ponerles todas sus images relacionadas.
+
+## Auth
+- [x] Como usar el módulo de auth
+- [x] Como implementarlo
+- [ ] Aprender JWT
+- [ ] Implementar auth-jwt (bien)
+- [ ] Corregir el error del orden de los mw
+
+## Preguntas al Teach Lead
+- Estructura del proyecto, dondé va el config, un config por módulo o uno general.
+- Si la arquitectura que tengo ahorita está más o menos bien.
+- Como voy a confirmar que la subida de un archivo a minio fue exitosa, comprobar que exista el objeto cuando el url expire o crear un segundo endpoint tipo `/confirm`.
+- El bucket será privado, no? :p
+- Dondé estarán los contenedores de PostgreSQL y MinIO?
+- Como mantengo separado pero unido MinIO y la BD (si la idea que estoy usando esta "bien").
+- Como implemento `worker`, para crear: 
+    + Una tarea que despues de que expire el *url Put* de `MinIO` valide si sí se subió algo.
+        - En caso de que sí: actualice el `status` de la db de **PENDING** a **CONFIRMED**.
+        - En caso de que no: borre el registro de la db.
+    + Una tarea para eliminar los los objectos que sí se subieron a `MinIO`, pero no tienen registro en la db (objetos huerfanos).
+
+

@@ -25,17 +25,24 @@ func NewAuthTest(logger logging.Logger) AuthTest {
 }
 
 func (h *authTest) Login(w http.ResponseWriter, r *http.Request) {
+	// Los claims es lo que está dentro del token, como el contenido
+	// puedes poner datos que ocupes, como usuario o permisos que tiene
 	customClaims := map[string]any{
 		"perms": map[string]any{
 			"hola": "mundo",
+			"aqui": "pones el contenido personalizado que quieras dentro del token",
 		},
 	}
 
-	signer := authjwt.NewHMACSigner([]byte(os.Getenv("JWT_SECRET")))
+	// El signer es la "llave secreta" para encriptar el jwt
+	signer := authjwt.NewHMACSigner([]byte(os.Getenv("a-string-secret-at-least-256-bits-long")))
+	// aquí creas el token y le das un propietario (yo lo puse a pelo)
 	tokenPair, err := authjwt.IssueTokenPair(signer, "jgarr", customClaims, util.TokenConfig())
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 	}
+	// El tokenPair te regresa 2 cosas, el token normal que es el access
+	// y uno para cuando se te caduque el token, para pedir una renovación
 	resp := map[string]string{
 		"access_token":  tokenPair.AccessToken,
 		"refresh_token": tokenPair.RefreshToken,

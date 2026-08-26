@@ -7,45 +7,33 @@ import (
 )
 
 // Image Requests
-type GetImage struct {
-	ID string `json:"image_id" validate:"required"`
-}
 
 // Image Responses
 type Image struct {
 	ID        string    `json:"image_id"`
-	URL       string    `json:"image_url"`
-	Status    string    `json:"image_status"`
-	CreatedAt time.Time `json:"image_created_at"`
+	ObjectKey string    `json:"object_key"`
+	URL       string    `json:"url"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 func (r Image) ToModel() model.Image {
 	return model.Image{
 		ID:        r.ID,
+		ObjectKey: r.ObjectKey,
 		Status:    r.Status,
 		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
 	}
-}
-
-type PutImage struct {
-	ID        string `json:"image_id"`
-	UploadURL string `json:"upload_url"`
-	ExpiresIn string `json:"expires_in"`
 }
 
 func FromImage(i model.Image) Image {
 	return Image{
 		ID:        i.ID,
+		ObjectKey: i.ObjectKey,
 		Status:    i.Status,
 		CreatedAt: i.CreatedAt,
-	}
-}
-
-func FromImageAndURL(i model.Image, url string) Image {
-	return Image{
-		ID:        i.ID,
-		Status:    i.Status,
-		URL:       url,
-		CreatedAt: i.CreatedAt,
+		UpdatedAt: i.UpdatedAt,
 	}
 }
