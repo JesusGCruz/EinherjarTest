@@ -6,21 +6,21 @@
 - [x] Separar completamente el modulo de auth
     + [x] Agregar `withAuth` en el wire general
     + [x] Descomentar los mw
-- [ ] Documentar un poco
-- [ ] Hacer funcionar lo que ya está (no agregar nada nuevo)
+- [x] Documentar un poco
+- [x] Hacer funcionar lo que ya está (no agregar nada nuevo)
 - [x] Limpiar los *todos* que quedarán innecesarios con la limpieza de service
-- [ ] Hacer pruebas de funcionalidad
+- [x] Hacer pruebas de funcionalidad
 - [ ] Eliminar código no utilizado
 
 ### Errores encontrados en la release/0.1.0
-- [ ] List products regresa un array a secas, debería regresar un `ProductList`.
-- [ ] Solo deberían ser 2 handler (eliminar handle/catalog y pasarlo a handle/product)
+- [x] List products regresa un array a secas, debería regresar un `ProductList`.
+- [x] Solo deberían ser 2 handler (eliminar handle/catalog y pasarlo a handle/product)
 
 
 ## Intento de Unix
 > Haz una sola cosa y hazla bien
 
-- [ ] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
+- [x] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
     + [x] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
     + [x] image -> encargado de las imagenes, utiliza los 3 repos
         - image_db -> para los datos de la imagen
