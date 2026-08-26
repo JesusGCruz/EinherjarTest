@@ -1,6 +1,6 @@
 # Pendientes de EINHERJARTest
 > Módulo: Catalogo de Productos
-> Fecha de edición: 25 de agosto 2026 - 12:10
+> Fecha de edición: 26 de agosto 2026 - 01:30
 
 ## Limpieza para antes del miercoles 26 de agosto
 - [x] Separar completamente el modulo de auth
@@ -8,18 +8,20 @@
     + [x] Descomentar los mw
 - [ ] Documentar un poco
 - [ ] Hacer funcionar lo que ya está (no agregar nada nuevo)
-- [ ] Limpiar los *todos* que quedarán innecesarios con la limpieza de service
+- [x] Limpiar los *todos* que quedarán innecesarios con la limpieza de service
+- [ ] Hacer pruebas de funcionalidad
+- [ ] Eliminar código no utilizado
 
 ## Intento de Unix
 > Haz una sola cosa y hazla bien
 
 - [ ] Se harán 3 services, no uno por repositorio, será uno por funcionalidad:
     + [x] products -> encargado de las operaciones de los productos (sin imagenes, solo su repo)
-    + [ ] image -> encargado de las imagenes, utiliza los 3 repos
+    + [x] image -> encargado de las imagenes, utiliza los 3 repos
         - image_db -> para los datos de la imagen
         - image_sm -> para los urls de la imagen como tal
         - product -> para verificar si el producto al que será asignada la imagen existe
-    + [ ] list -> tambien usa los 3 repos, pero será el encargado de unir las 3 consultas para listar todos los datos necesarios.
+    + [x] list -> tambien usa los 3 repos, pero será el encargado de unir las 3 consultas para listar todos los datos necesarios.
 
 ## Products
 - [x] Corregir (cambió la db) (otra vez 😈): 
@@ -30,15 +32,15 @@
 
 ## Images
 - [x] Agregar los métodos necesarios para insertar en la db
-- [ ] Implementar `ImageDB` en las capas superiores a *repository*
+- [x] Implementar `ImageDB` en las capas superiores a *repository*
 - [ ] Cambiar el status a las imagenes ya guardadas.
-- [ ] Agregar el tiempo de expiración de los urls generados.
+- [x] Agregar el tiempo de expiración de los urls generados.
 - [ ] Exportar y quitar el uso de `objectExists` en *repository*, las validaciones son en *service*.
 
 ## DB
 - [x] Ya que *FK* de products --> images está al revés, un producto puede tener varías imágenes (de frente, de espalda, etc.) no solo **una** como se pensó inicialmente.
 - [x] Agregar otro `id` para images, uno que referencie al objeto y otro al registro en la db.
-- [ ] Investigar la query (`SELECT`) para listar los productos y ponerles todas sus images relacionadas.
+- [x] Investigar la query (`SELECT`) para listar los productos y ponerles todas sus images relacionadas.
 
 ## Auth
 - [x] Como usar el módulo de auth

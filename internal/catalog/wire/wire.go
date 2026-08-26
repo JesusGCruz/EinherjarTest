@@ -30,17 +30,18 @@ func Wire(lc launcher.Launcher,
 	// Así mismo, el service no conoce de imagenes u otras db,
 	// se encarga de hacer solo lo suyo, solo productos.
 	svcP := service.NewProduct(logger, repoP, uow)
-	// svcISM := service.NewImageSM(logger, repoISM)
-	// svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
+	// Service que orquesta todas las opeaciones que incluya la módificación
+	// de imágenes.
 	svcI := service.NewImage(logger, uow, repoIDB, repoISM, repoP)
-
+	// Service encargado de las consultas de información,
+	// combina los datos dispersos de los 3 repos en una sola respuesta.
 	svcC := service.NewCatalog(logger, uow, repoP, repoIDB, repoISM)
 
 	// Entonces sus handlers solo satisfacen las necesidades de su service.
 	hP := handler.NewProduct(logger, validator, svcP)
 	// Handler Image ahora solo se encarga de las operaciones propias de las imagenes.
 	hI := handler.NewImage(logger, validator, svcI)
-
+	// Handler encargado de los Get, implementa directamente el svc de Catalog
 	hC := handler.NewCatalog(logger, validator, svcC)
 
 	lc.BeforeStart(func() error {
