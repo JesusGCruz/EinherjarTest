@@ -7,7 +7,6 @@ import (
 	"code.nochebuena.dev/einherjar/core/valid"
 	"code.nochebuena.dev/einherjar/core/xerrors"
 	"code.nochebuena.dev/einherjar/web/httputil"
-	"github.com/JesusGCruz/internal/catalog/dto"
 	"github.com/JesusGCruz/internal/catalog/model"
 	"github.com/JesusGCruz/internal/catalog/service"
 	"github.com/go-chi/chi/v5"
@@ -45,13 +44,13 @@ func (h *image) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	iu, err := h.svc.Create(r.Context(), model.Image{ProductID: productID})
+	iDetails, err := h.svc.Create(r.Context(), model.Image{ProductID: productID})
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
-	httputil.JSON(w, http.StatusOK, dto.FromImageURL(iu))
+	httputil.JSON(w, http.StatusOK, iDetails)
 }
 
 func (h *image) Update(w http.ResponseWriter, r *http.Request) {
@@ -71,13 +70,13 @@ func (h *image) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	iu, err := h.svc.Update(r.Context(), model.Image{ID: imageID, ProductID: productID})
+	iDetails, err := h.svc.Update(r.Context(), model.Image{ID: imageID, ProductID: productID})
 	if err != nil {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
 
-	httputil.JSON(w, http.StatusOK, dto.FromImageURL(iu))
+	httputil.JSON(w, http.StatusOK, iDetails)
 }
 
 func (h *image) Delete(w http.ResponseWriter, r *http.Request) {

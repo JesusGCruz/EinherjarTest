@@ -28,17 +28,6 @@ func (r Image) ToModel() model.Image {
 	}
 }
 
-func FromImageURL(iu model.ImageURL) Image {
-	return Image{
-		ID:        iu.Image.ID,
-		ObjectKey: iu.Image.ObjectKey,
-		URL:       iu.URL,
-		Status:    iu.Image.Status,
-		CreatedAt: iu.Image.CreatedAt,
-		UpdatedAt: iu.Image.UpdatedAt,
-	}
-}
-
 func FromImage(i model.Image) Image {
 	return Image{
 		ID:        i.ID,
