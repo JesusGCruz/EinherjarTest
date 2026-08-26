@@ -34,10 +34,14 @@ func Wire(lc launcher.Launcher,
 	// svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
 	svcI := service.NewImage(logger, uow, repoIDB, repoISM, repoP)
 
+	svcC := service.NewCatalog(logger, uow, repoP, repoIDB, repoISM)
+
 	// Entonces sus handlers solo satisfacen las necesidades de su service.
 	hP := handler.NewProduct(logger, validator, svcP)
 	// Handler Image ahora solo se encarga de las operaciones propias de las imagenes.
 	hI := handler.NewImage(logger, validator, svcI)
+
+	hC := handler.NewCatalog(logger, validator, svcC)
 
 	lc.BeforeStart(func() error {
 		srv.Route("/api/v2/products", func(r chi.Router) {
@@ -45,8 +49,8 @@ func Wire(lc launcher.Launcher,
 			r.Post("/{product_id}/images", hI.Create)
 			r.Put("/{product_id}/images/{image_id}", hI.Update)
 			r.Delete("/{product_id}/images/{image_id}", hI.Delete)
-			r.Get("/", hP.List)
-			r.Get("/{id}", hP.Get)
+			r.Get("/", hC.List)
+			r.Get("/{id}", hC.Get)
 			r.Put("/{id}", hP.Update)
 			r.Delete("/{id}", hP.Delete)
 		})

@@ -16,8 +16,9 @@ type ProductDetails struct {
 }
 
 type ImageInfo struct {
-	ID  string `json:"image_id"`
-	URL string `json:"image_url"`
+	ID      string `json:"image_id"`
+	URL     string `json:"image_url"`
+	Expires string `json:"expires"`
 }
 
 type ImageDetails struct {
@@ -28,9 +29,10 @@ type ImageDetails struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	URL       string    `json:"url"`
+	Expires   string    `json:"expires"`
 }
 
-func FromImageAndURL(i model.Image, url string) ImageDetails {
+func FromImageAndURL(i model.Image, url, expires string) ImageDetails {
 	return ImageDetails{
 		ID:        i.ID,
 		ObjectKey: i.ObjectKey,
@@ -39,5 +41,6 @@ func FromImageAndURL(i model.Image, url string) ImageDetails {
 		CreatedAt: i.CreatedAt,
 		UpdatedAt: i.UpdatedAt,
 		URL:       url,
+		Expires:   expires,
 	}
 }

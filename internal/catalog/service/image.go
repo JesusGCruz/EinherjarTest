@@ -69,7 +69,8 @@ func (s *image) Create(ctx context.Context, in model.Image) (dto.ImageDetails, e
 
 	// Generamos primero el link para guardar,
 	// ya que si esto falla es innecesario intentar guardar el registro en la db.
-	urlPut, err := s.repoImaSM.PresignedPutObject(ctx, objectKey, 10*time.Minute)
+	expires := 10 * time.Minute
+	urlPut, err := s.repoImaSM.PresignedPutObject(ctx, objectKey, expires)
 	if err != nil {
 		return dto.ImageDetails{}, err
 	}
@@ -93,7 +94,7 @@ func (s *image) Create(ctx context.Context, in model.Image) (dto.ImageDetails, e
 	// Declaramos la variable que, como todo salio bien,
 	// tendrá todos los datos que necesitamos retornar.
 	// (tal vez sea necesario una func FromImage)
-	out := dto.FromImageAndURL(created, urlPut)
+	out := dto.FromImageAndURL(created, urlPut, expires.String())
 
 	s.logger.WithContext(ctx).Info("Image creada", "image_id", out.ID)
 	return out, nil
@@ -145,7 +146,7 @@ func (s *image) Update(ctx context.Context, in model.Image) (dto.ImageDetails, e
 
 		// tal vez debería volver a hacer el get
 
-		out = dto.FromImageAndURL(updated, urlPut)
+		out = dto.FromImageAndURL(updated, urlPut, expires.String())
 		return nil
 	}); err != nil {
 		return dto.ImageDetails{}, err

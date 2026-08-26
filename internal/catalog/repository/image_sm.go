@@ -13,7 +13,7 @@ import (
 type ImageSM interface {
 	PresignedPutObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
 	PresignedGetObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
-	PresignedListObjects(ctx context.Context, bucketNames []string, objectKeys []string, expires time.Duration) ([]string, error)
+	PresignedListObjects(ctx context.Context, objectKeys []string, expires time.Duration) ([]string, error)
 	RemoveObject(ctx context.Context, objectkey string) error
 }
 
@@ -53,18 +53,20 @@ func (r *imagesm) PresignedGetObject(ctx context.Context, objectKey string, expi
 	return u.String(), nil
 }
 
-func (r *imagesm) PresignedListObjects(ctx context.Context, bucketNames []string, ids []string, expires time.Duration) ([]string, error) {
-	out := make([]string, len(ids))
-	for i := 0; i < len(ids); i++ {
-		err := objectExists(r, ctx, bucketNames[i], ids[i])
+func (r *imagesm) PresignedListObjects(ctx context.Context, objectKeys []string, expires time.Duration) ([]string, error) {
+	out := make([]string, 0, len(objectKeys))
+	for _, obKey := range objectKeys {
+		bucketName, objectName := util.SplitImageKey(obKey)
+		err := objectExists(r, ctx, bucketName, objectName)
 		if err != nil {
 			continue
 		}
-		u, err := r.sm.PresignedGetObject(ctx, bucketNames[i], ids[i], expires, nil)
+
+		u, err := r.sm.PresignedGetObject(ctx, bucketName, objectName, expires, nil)
 		if err != nil {
 			return nil, r.sm.HandleError(err)
 		}
-		out[i] = u.String()
+		out = append(out, u.String())
 	}
 
 	return out, nil
@@ -72,7 +74,7 @@ func (r *imagesm) PresignedListObjects(ctx context.Context, bucketNames []string
 
 func (r *imagesm) RemoveObject(ctx context.Context, objectkey string) error {
 	bucketName, key := util.SplitImageKey(objectkey)
-	if err := objectExists(r,ctx,bucketName,key); err != nil {
+	if err := objectExists(r, ctx, bucketName, key); err != nil {
 		return err
 	}
 

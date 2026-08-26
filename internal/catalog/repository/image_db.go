@@ -9,6 +9,7 @@ import (
 
 type ImageDB interface {
 	Create(ctx context.Context, i model.Image) error
+	ListByProductID(ctx context.Context, productID string) ([]model.Image, error)
 	Get(ctx context.Context, id string) (model.Image, error)
 	Update(ctx context.Context, i model.Image) error
 	Delete(ctx context.Context, id string) error
@@ -53,6 +54,33 @@ func (r *imagedb) Get(ctx context.Context, id string) (model.Image, error) {
 	}
 
 	return i, nil
+}
+
+func (r *imagedb) ListByProductID(ctx context.Context, productID string) ([]model.Image, error) {
+	const q = `
+	SELECT image_id, object_key, product_id, status, created_at, updated_at
+	FROM images
+	WHERE product_id = $1
+	`
+	rows, err := r.db.GetExecutor(ctx).Query(ctx, q, productID)
+	if err != nil {
+		return nil, r.db.HandleError(err)
+	}
+
+	var out []model.Image
+	for rows.Next() {
+		i, err := scanImage(rows)
+		if err != nil {
+			return nil, r.db.HandleError(err)
+		}
+		out = append(out, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, r.db.HandleError(err)
+	}
+
+	return out, nil
 }
 
 func (r *imagedb) Update(ctx context.Context, i model.Image) error {
