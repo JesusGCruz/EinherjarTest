@@ -5,6 +5,7 @@ import (
 	"time"
 
 	storageminio "code.nochebuena.dev/einherjar/storage-minio"
+	"github.com/JesusGCruz/internal/catalog/model"
 	"github.com/JesusGCruz/internal/catalog/util"
 	miniogo "github.com/minio/minio-go/v7"
 )
@@ -13,7 +14,7 @@ import (
 type ImageSM interface {
 	PresignedPutObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
 	PresignedGetObject(ctx context.Context, objectKey string, expires time.Duration) (string, error)
-	PresignedListObjects(ctx context.Context, objectKeys []string, expires time.Duration) ([]string, error)
+	PresignedListObjects(ctx context.Context, objectKeys []model.Image, expires time.Duration) ([]string, error)
 	RemoveObject(ctx context.Context, objectkey string) error
 }
 
@@ -53,10 +54,10 @@ func (r *imagesm) PresignedGetObject(ctx context.Context, objectKey string, expi
 	return u.String(), nil
 }
 
-func (r *imagesm) PresignedListObjects(ctx context.Context, objectKeys []string, expires time.Duration) ([]string, error) {
+func (r *imagesm) PresignedListObjects(ctx context.Context, objectKeys []model.Image, expires time.Duration) ([]string, error) {
 	out := make([]string, 0, len(objectKeys))
-	for _, obKey := range objectKeys {
-		bucketName, objectName := util.SplitImageKey(obKey)
+	for _, i := range objectKeys {
+		bucketName, objectName := util.SplitImageKey(i.ObjectKey)
 		err := objectExists(r, ctx, bucketName, objectName)
 		if err != nil {
 			continue

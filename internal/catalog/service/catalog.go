@@ -7,7 +7,6 @@ import (
 	"code.nochebuena.dev/einherjar/contracts/logging"
 	postgres "code.nochebuena.dev/einherjar/db-postgres"
 	"github.com/JesusGCruz/internal/catalog/dto"
-	"github.com/JesusGCruz/internal/catalog/model"
 	"github.com/JesusGCruz/internal/catalog/repository"
 )
 
@@ -54,20 +53,50 @@ func (s *catalog) List(ctx context.Context, page, limit int64) ([]dto.ProductDet
 	}
 
 	// Ya que tengo la información de "todos" los productos,
-	// obtengo la información de las imágenes de cada uno.
-	imagesData := make([][]model.Image, 0, len(ps))
+	// hago el proceso de Get, pero por cada product.
+	out := make([]dto.ProductDetails, 0, len(ps))
 	for _, p := range ps {
+		// Obtenemos las imágenes de ESE producto
 		ims, err := s.repoImaDB.ListByProductID(ctx, p.ID)
 		if err != nil {
 			return nil, err
 		}
-		imagesData = append(imagesData, ims)
+
+		// Generamos los URLs de ESAS imágenes
+		expires := 10 * time.Minute
+		urls, err := s.repoImaSM.PresignedListObjects(ctx, ims, expires)
+		if err != nil {
+			return nil, err
+		}
+
+		// Concatenamos los imageIDs con los URLs
+		imagesInfo := make([]dto.ImageInfo, 0, len(ims))
+		for i := range len(urls) {
+			ii := dto.ImageInfo{
+				ID:      ims[i].ID,
+				URL:     urls[i],
+				Expires: expires.String(),
+			}
+			imagesInfo = append(imagesInfo, ii)
+		}
+
+		// Concatenamos la información de ESTE producto,
+		// la información de sus imágenes y sus respectivos links.
+		pd := dto.ProductDetails{
+			ID:         p.ID,
+			Name:       p.Name,
+			Stock:      p.Stock,
+			CreatedAt:  p.CreatedAt,
+			UpdatedAt:  p.UpdatedAt,
+			ImagesInfo: imagesInfo,
+		}
+
+		// Guardamos ESTE producto en la lista de TODOS los productos,
+		// que es lo que nos pidió el cliente.
+		out = append(out, pd)
 	}
 
-	// s.repoImaSM.PresignedListObjects(ctx,nil, )
-
-	_ = ps
-	return nil, nil
+	return out, nil
 }
 
 // Flujo de extracción de la información:
@@ -94,16 +123,9 @@ func (s *catalog) Get(ctx context.Context, productID string) (dto.ProductDetails
 		return dto.ProductDetails{}, err
 	}
 
-	objectKeys := make([]string, 0, len(images))
-	imageIDs := make([]string, 0, len(images))
-	for _, i := range images {
-		imageIDs = append(imageIDs, i.ID)
-		objectKeys = append(objectKeys, i.ObjectKey)
-	}
-
 	// URLs de las imágenes
 	expires := 10 * time.Minute
-	urls, err := s.repoImaSM.PresignedListObjects(ctx, objectKeys, expires)
+	urls, err := s.repoImaSM.PresignedListObjects(ctx, images, expires)
 	if err != nil {
 		return dto.ProductDetails{}, err
 	}
@@ -111,7 +133,7 @@ func (s *catalog) Get(ctx context.Context, productID string) (dto.ProductDetails
 	imagesInfo := make([]dto.ImageInfo, 0, len(urls))
 	for i := range len(urls) {
 		ii := dto.ImageInfo{
-			ID:      imageIDs[i],
+			ID:      images[i].ID,
 			URL:     urls[i],
 			Expires: expires.String(),
 		}
