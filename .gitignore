@@ -1,2 +1,6 @@
 .env
 notes.md
+
+data/
+deploy/.env
+deploy/*.sh

@@ -76,18 +76,14 @@ func FromProductAndURL(p model.Product, u string) Product {
 // Estructura de la respuesta de un List, no se mandan los productos solos,
 // se mantiene una estructura clara (los productos, cuandos se devolvieron y la pagina de donde vienen)
 type ProductList struct {
-	Products []Product `json:"products"`
-	Count    int       `json:"count"`
-	Page     int64     `json:"page"`
+	Products []ProductDetails `json:"products"`
+	Count    int              `json:"count"`
+	Page     int64            `json:"page"`
 }
 
 // Como el service solo sabe de models, lo adaptamos a lo que necesitamos.
-func FromProducts(ps []model.Product, page int64) ProductList {
-	products := make([]Product, 0, len(ps))
-	for _, p := range ps {
-		products = append(products, FromProduct(p))
-	}
-	return ProductList{Products: products, Count: len(products), Page: page}
+func NewProductList(ps []ProductDetails, page int64) ProductList {
+	return ProductList{Products: ps, Count: len(ps), Page: page}
 }
 
 func IDsFromProducts(ps []model.Product) []string {

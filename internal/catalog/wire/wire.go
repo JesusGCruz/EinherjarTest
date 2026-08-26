@@ -30,18 +30,20 @@ func Wire(lc launcher.Launcher,
 	// Así mismo, el service no conoce de imagenes u otras db,
 	// se encarga de hacer solo lo suyo, solo productos.
 	svcP := service.NewProduct(logger, repoP, uow)
-	// svcISM := service.NewImageSM(logger, repoISM)
-	// svcIDB := service.NewImageDB(logger, repoIDB, repoP, uow)
+	// Service que orquesta todas las opeaciones que incluya la módificación
+	// de imágenes.
 	svcI := service.NewImage(logger, uow, repoIDB, repoISM, repoP)
-
+	// Service encargado de las consultas de información,
+	// combina los datos dispersos de los 3 repos en una sola respuesta.
 	svcC := service.NewCatalog(logger, uow, repoP, repoIDB, repoISM)
 
-	// Entonces sus handlers solo satisfacen las necesidades de su service.
-	hP := handler.NewProduct(logger, validator, svcP)
+	// Product implementa el svc de Catalog para las operaciones de List y Get,
+	// ya estas funcionan principalmente para obtener los datos de los productos
+	// y sus imagenes asociadas, pero no hace ninguna operación con ellas.
+	hP := handler.NewProduct(logger, validator, svcP, svcC)
+
 	// Handler Image ahora solo se encarga de las operaciones propias de las imagenes.
 	hI := handler.NewImage(logger, validator, svcI)
-
-	hC := handler.NewCatalog(logger, validator, svcC)
 
 	lc.BeforeStart(func() error {
 		srv.Route("/api/v2/products", func(r chi.Router) {
@@ -49,8 +51,8 @@ func Wire(lc launcher.Launcher,
 			r.Post("/{product_id}/images", hI.Create)
 			r.Put("/{product_id}/images/{image_id}", hI.Update)
 			r.Delete("/{product_id}/images/{image_id}", hI.Delete)
-			r.Get("/", hC.List)
-			r.Get("/{id}", hC.Get)
+			r.Get("/", hP.List)
+			r.Get("/{id}", hP.Get)
 			r.Put("/{id}", hP.Update)
 			r.Delete("/{id}", hP.Delete)
 		})
