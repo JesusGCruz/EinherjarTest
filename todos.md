@@ -12,6 +12,11 @@
 - [ ] Hacer pruebas de funcionalidad
 - [ ] Eliminar código no utilizado
 
+### Errores encontrados en la release/0.1.0
+- [ ] List products regresa un array a secas, debería regresar un `ProductList`.
+- [ ] Solo deberían ser 2 handler (eliminar handle/catalog y pasarlo a handle/product)
+
+
 ## Intento de Unix
 > Haz una sola cosa y hazla bien
 
