@@ -47,7 +47,7 @@ func (h *product) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *product) List(w http.ResponseWriter, r *http.Request) {
-	
+
 	// Valores predeterminados en caso de que sean omitidos de la url:
 	pageStr := r.URL.Query().Get("page")
 	if pageStr == "" {
@@ -81,10 +81,10 @@ func (h *product) List(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(h.logger, w, r, err)
 		return
 	}
-
+	_ = ps
 	// Para que, si todo salió bien, respondamos un dto.ProductsList.
 	// dto.FromProducts se encarga de convertir nuestros models a dtos, además le agrega la pagina.
-	httputil.JSON(w, http.StatusOK, dto.FromProducts(ps, page))
+	// httputil.JSON(w, http.StatusOK, dto.FromProducts(ps, page))
 }
 
 func (h *product) Get(w http.ResponseWriter, r *http.Request) {

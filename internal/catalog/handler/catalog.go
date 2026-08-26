@@ -6,6 +6,7 @@ import (
 	"code.nochebuena.dev/einherjar/contracts/logging"
 	"code.nochebuena.dev/einherjar/core/valid"
 	"code.nochebuena.dev/einherjar/web/httputil"
+	"github.com/JesusGCruz/internal/catalog/dto"
 	"github.com/JesusGCruz/internal/catalog/service"
 	"github.com/JesusGCruz/internal/catalog/util"
 	"github.com/go-chi/chi/v5"
@@ -63,7 +64,7 @@ func (h *catalog) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httputil.JSON(w, http.StatusOK, pds)
+	httputil.JSON(w, http.StatusOK, dto.NewProductList(pds, page))
 }
 
 func (h *catalog) Get(w http.ResponseWriter, r *http.Request) {
