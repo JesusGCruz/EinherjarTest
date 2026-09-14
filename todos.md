@@ -12,6 +12,11 @@
 - [x] Hacer pruebas de funcionalidad
 - [ ] Eliminar código no utilizado
 
+## Correcciones despues del miercoles 26
+- [ ] Solo debe existir un wire, que es el de raiz en internal
+- [ ] La tabla de la db es innecesaria, puedo obtener y guardar todo directamente de MinIO
+- [ ] 
+
 ### Errores encontrados en la release/0.1.0
 - [x] List products regresa un array a secas, debería regresar un `ProductList`.
 - [x] Solo deberían ser 2 handler (eliminar handle/catalog y pasarlo a handle/product)
